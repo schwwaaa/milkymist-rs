@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The live app · milkymist-rs</title>
+<meta name="description" content="Threads, the audio clock, MIDI, OSC, Art-Net, camera and the windows.">
+<meta property="og:title" content="The live app · milkymist-rs">
+<meta property="og:description" content="Threads, the audio clock, MIDI, OSC, Art-Net, camera and the windows.">
+<meta property="og:image" content="../assets/img/gallery/geiss-tornado.jpg">
+<link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cousine:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<canvas id="viz" aria-hidden="true"></canvas><div class="bgstill" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+  <nav aria-label="Main"><ul><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">GitHub</a></li></ul></nav>
+  <a class="keyhint" href="#" data-open="menu-help">F1 keys</a>
+  <div class="hud" aria-live="off" title="The visual behind this page, as MilkDrop shows its preset name (press N for the next)"><b id="hud-preset"></b><span id="hud-fps"></span></div>
+</div></header>
+<div class="menu" id="menu-help" hidden role="dialog" aria-label="Keys">
+  <h4>Keys on this site</h4>
+  <table><tr><td><kbd>F1</kbd> or <kbd>?</kbd></td><td>this help</td></tr><tr><td><kbd>L</kbd></td><td>load a page (↑ ↓ Enter)</td></tr><tr><td><kbd>N</kbd></td><td>next background visual</td></tr><tr><td><kbd>Esc</kbd></td><td>close</td></tr></table>
+  <p class="foot">The same letters MilkDrop used: F1 help, L load.</p>
+</div>
+<div class="menu" id="menu-load" hidden role="dialog" aria-label="Load a page"><h4>Load page</h4><ol><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="../docs/installation.html">Installation</a></li><li><a href="../docs/first-run.html">First run</a></li><li><a href="../docs/interface.html">The control window</a></li><li><a href="../docs/presets.html">Presets</a></li><li><a href="../docs/sound.html">Sound input</a></li><li><a href="../docs/output.html">Output and picture</a></li><li><a href="../docs/camera.html">Camera and pictures</a></li><li><a href="../docs/midi.html">MIDI</a></li><li><a href="../docs/osc.html">OSC</a></li><li><a href="../docs/dmx.html">DMX over Art-Net</a></li><li><a href="../docs/writing-presets.html">Writing presets</a></li><li><a href="../docs/troubleshooting.html">Troubleshooting</a></li><li><a href="../docs/faq.html">Questions and answers</a></li><li><a href="../docs/controls.html">Controls reference</a></li><li><a href="../docs/changelog.html">Changelog</a></li></ol><p class="foot">↑ ↓ to choose, Enter to open, Esc to close</p></div>
+<main>
+<div class="wrap docs">
+<aside class="side" aria-label="Documentation"><h4>Documentation</h4><a href="index.html">Overview</a><h4>Getting started</h4><a href="installation.html">Installation</a><a href="first-run.html">First run</a><h4>User guide</h4><a href="interface.html">The control window</a><a href="presets.html">Presets</a><a href="sound.html">Sound input</a><a href="output.html">Output and picture</a><a href="camera.html">Camera and pictures</a><h4>Connecting</h4><a href="midi.html">MIDI</a><a href="osc.html">OSC</a><a href="dmx.html">DMX over Art-Net</a><h4>Creating</h4><a href="writing-presets.html">Writing presets</a><h4>Help</h4><a href="troubleshooting.html">Troubleshooting</a><a href="faq.html">Questions and answers</a><h4>Reference</h4><a href="controls.html">Controls reference</a><a href="changelog.html">Changelog</a><h4>Developers</h4><a href="guide.html">Building and developing</a><a href="engine.html">How the engine works</a><a href="live.html" aria-current="page">The live app</a><a href="validation.html">Validation</a><a href="notice.html">Notice and licences</a>
+
+<h4>Source</h4><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/blob/HEAD/docs/LIVE.md">Edit on GitHub</a></aside>
+<article class="doc"><h1 id="how-the-live-app-works">How the live app works</h1>
+<p>This document explains the parts around the engine: the render loop, the
+inputs, and the desktop app. Read <code>docs/ENGINE.md</code> first for what happens
+inside one frame.</p>
+<h2 id="the-pieces">The pieces</h2>
+<pre><code class="language-text">┌──────────────── app/src-tauri (Tauri) ────────────────┐
+│ main thread: windows, menus, dialogs, UI commands      │
+│   • &quot;controls&quot; window: HTML/JS in app/src              │
+│   • &quot;output&quot; window: native, no webview, wgpu surface  │
+└─────────┬──────────────────────────────▲───────────────┘
+          │ Command (channel)            │ Observer: status, inspector,
+          ▼                              │ messages (events)
+┌──────── crates/mm-live: render thread ─┴──────────────┐
+│ clock ◀── audio_in (cpal thread)                       │
+│ inputs ◀─ midi (midir thread), osc (UDP), artnet (UDP),│
+│           camera (AVFoundation queue) / video_source   │
+│ patch: fnp::Program per loaded preset                  │
+│ engine: mm-engine GpuEngine (+ 512² engine for A/B)    │
+│ present: mm-engine Presenter → output window           │
+└────────────────────────────────────────────────────────┘
+</code></pre>
+<p><code>mm-live</code> has no Tauri dependency. Any other front end (a headless
+appliance, a different UI) can drive it by supplying a window surface and
+an <code>Observer</code>.</p>
+<h2 id="threads-and-why">Threads and why</h2>
+<table>
+<thead>
+<tr>
+<th>Thread</th>
+<th>Owns</th>
+<th>Why separate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>main (Tauri)</td>
+<td>windows, webview, dialogs</td>
+<td>macOS requires UI work there</td>
+</tr>
+<tr>
+<td><code>milkymist-render</code></td>
+<td>GPU device, engines, patches, OSC/Art-Net sockets</td>
+<td>one owner for all mutable render state: no locks in the frame path</td>
+</tr>
+<tr>
+<td><code>audio-input</code></td>
+<td>the cpal stream</td>
+<td>cpal streams are not <code>Send</code> on every platform</td>
+</tr>
+<tr>
+<td>midir / AVFoundation callbacks</td>
+<td>OS-owned</td>
+<td>they push into channels / a mutex-protected latest frame</td>
+</tr>
+</tbody>
+</table>
+<p>The render thread never blocks on the UI. UI requests arrive as
+<code>runtime::Command</code> values on a channel and are applied at the start of the
+next frame.</p>
+<p>One macOS rule shaped the design: a Metal surface must be created on the
+main thread. The app therefore creates the first <code>wgpu::Surface</code> in
+<code>setup()</code>, hands it to the runtime, and gives it a <code>SurfaceFactory</code> that
+re-creates surfaces via <code>run_on_main_thread</code> if one is lost.</p>
+<h2 id="two-modes-render-motion">Two modes (Render → Motion)</h2>
+<ul>
+<li><strong>Smooth</strong> (default): the display sets the pace (60 fps, or the
+  display's own rate). The preset still runs exactly 24 times a second
+  ("ticks", 1/24 s of audio each); every displayed frame in between is
+  drawn from the last tick toward the next one, and colour is stored with
+  10 bits per channel. See ENGINE.md "Smooth mode" for why and how.
+  <code>render.fps</code> caps the rate (0 = follow the display).</li>
+<li><strong>Exact</strong>: the original — one frame per 2,000 audio samples, RGB565,
+  bit-identical to the hardware's arithmetic. The clock below.</li>
+</ul>
+<p>In smooth mode the audio is not the clock: <code>smooth_clock</code> collects
+everything that arrived into a 2,000-sample window, measures real time
+since the last displayed frame, and advances the 24 Hz tick counter by it
+(at most 3 ticks after a stall, so it never races to catch up). <code>time</code> is
+<code>tick / 24</code>, the same as in exact mode.</p>
+<h2 id="the-clock-in-exact-mode-audio-drives-the-frame-rate">The clock in exact mode: audio drives the frame rate</h2>
+<p>The Milkymist rendered one frame per 2,000 audio samples at 48 kHz, i.e.
+24 frames per second, and its <code>time</code> variable advanced 1/24 s per frame.
+We keep that:</p>
+<ol>
+<li><code>audio_in</code> converts whatever the device delivers (any format, rate,
+   channel count) to 48 kHz stereo 16-bit and sends chunks.</li>
+<li><code>FrameAssembler</code> cuts them into 2,000-sample frames. If more than half
+   a second piles up (the GPU fell behind), the backlog is dropped so the
+   picture stays in sync with the sound.</li>
+<li>Each frame first takes <strong>all</strong> audio that has arrived. If more than
+   one frame's worth is waiting (a frame took longer than 1/24 s), the
+   older audio is skipped and counted ("skipped" in the status line), so
+   latency can never build up while the app runs.</li>
+<li>Each frame waits for the next audio frame. With no audio input (or if
+   audio stops for more than ~3 frame periods) a 24 Hz timer with silence
+   takes over, so the visuals never freeze.</li>
+</ol>
+<p><code>time</code> is computed from the frame count (<code>frame / 24</code>) each frame rather
+than accumulated, so no rounding error builds up over hours. (Flickernoise
+added 1/24 to a float every frame; at 24 fps the two agree to within
+float precision.)</p>
+<h2 id="one-live-frame">One live frame</h2>
+<p>(In smooth mode, steps 4–6 run once per tick — 0, 1 or 2 times per
+displayed frame — and each displayed frame ends with the in-between view;
+see "Two modes".)</p>
+<ol>
+<li>Apply UI commands.</li>
+<li>Poll MIDI, OSC and Art-Net (all non-blocking).</li>
+<li>Take the newest camera field, or the next frame-folder image.</li>
+<li>Analyse audio → bass, mid, treb and their attenuated versions.</li>
+<li>Pick the patch: normally the one loaded; in <strong>mashup</strong> mode a different
+   one each frame, round-robin. They share the same feedback image, so
+   their effects blend.</li>
+<li>Per-frame equations, per-vertex mesh, plan, render (<code>mm-engine</code>).</li>
+<li>Present to the output window (left half from the 512² engine in A/B mode).</li>
+<li>Send <code>dmx1</code>–<code>dmx8</code> over Art-Net.</li>
+<li>Every 6th frame (4 Hz): status and variable values (small text data;
+   nothing is read back from the GPU in the live loop).</li>
+<li>Auto-switch if its interval has passed.</li>
+</ol>
+<h2 id="inputs">Inputs</h2>
+<h3 id="controls-midi-and-osc-globalrs-controlsrs-midirs-oscrs">Controls: MIDI and OSC (<code>global.rs</code>, <code>controls.rs</code>, <code>midi.rs</code>, <code>osc.rs</code>)</h3>
+<p>Every preset is controllable by MIDI and by OSC. The complete list is
+<code>docs/CONTROLS.md</code>. Control reaches the picture three ways:</p>
+<ol>
+<li><strong>The control list</strong> (<code>global.rs</code>) works on every preset: 21 controls,
+   each with a MIDI CC and an OSC address <code>/mm/&lt;id&gt;</code>. MIDI and OSC go
+   through the same function (<code>GlobalControls::set</code>), so they behave
+   identically. Picture controls work like this: They act on the
+   preset's <em>output</em> after its equations run each frame, so a preset can't
+   overwrite them: zoom, rotation and move transform the warp mesh (the
+   33×33 grid of "copy from here" coordinates); trails, waveform, camera
+   mix and echo adjust <code>decay</code>, <code>wave_a</code>, <code>video_a</code> and
+   <code>video_echo_alpha</code>. Each is neutral until its first message. App
+   controls change settings; the change is saved and shown in the UI.
+   Default CCs 70–91, any channel; editable in the Control tab (type or
+   <strong>Learn</strong>, which assigns the next CC the monitor sees).</li>
+<li><strong>Preset parameters</strong> (<code>params.rs</code>): all 74 built-in variables of
+   whichever preset is playing, at fixed numbers: MIDI channel 16 CC <em>n</em>,
+   OSC <code>/param/&lt;name&gt;</code>. When a preset loads, each parameter is classified
+   by reading its equations: if the preset never assigns it, or only
+   relative to itself (<code>zoom = zoom + …</code>), a knob changes its <em>starting
+   value</em> (<code>Program::set_base</code>; the engine resets built-ins to that value
+   every frame, then the equations run on top). If the preset overwrites
+   it outright (<code>zoom = 1 + …</code>), a knob <em>overrides</em> the equation's result
+   after the per-frame code runs. Either way the knob has a visible
+   effect. Channel 16 is reserved: messages on it reach only parameters.</li>
+<li><strong>A preset's own named controls</strong>, below. Also reachable by OSC
+   <code>/preset/&lt;control&gt;</code>: the value is converted to the MIDI value the
+   control expects and goes through the same Flickernoise rules.</li>
+<li><strong>Preset selection</strong>: MIDI Program Change or OSC <code>/patch</code>.</li>
+</ol>
+<p>The <strong>monitor</strong> in the Control tab lists every incoming MIDI and OSC
+message with where it went (<code>fader1 → whirl</code>, <code>control: Zoom</code>, or why
+nothing happened). If a knob
+"does nothing", the monitor shows whether the message arrived at all and
+whether anything listens to it.</p>
+<p>A preset's own controls are declared in a <code>midi</code> block. Flickernoise's
+rules are reproduced exactly (port of <code>stimuli.c</code>):</p>
+<ul>
+<li>A control is a (channel, controller number). Channel 0 means "any
+  channel"; an exact channel match wins over channel 0.</li>
+<li>Each control type maps the 0–127 value differently: <code>fader</code>/<code>pot</code>
+  linearly to 0–1; <code>differential</code> encoders accumulate (cyclic or
+  unbounded); <code>button</code> types are momentary, toggle or range buttons.</li>
+<li>On patch load, each control is set from the last value seen on that
+  controller (<code>MidiState</code>), so faders don't jump when you switch presets;
+  differential controls restart at 0.</li>
+<li>A value is written to both the per-frame and per-vertex copies of the
+  variable.</li>
+</ul>
+<p>Program Change <em>n</em> selects playlist entry <em>n</em> (Inputs → MIDI to disable).</p>
+<h3 id="osc-oscrs-udp-port-4444">OSC (<code>osc.rs</code>) — UDP port 4444</h3>
+<p>Besides <code>/mm/&lt;id&gt;</code> and <code>/preset/&lt;control&gt;</code> above:</p>
+<table>
+<thead>
+<tr>
+<th>Address</th>
+<th>Arguments</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/variable</code></td>
+<td><code>i</code> (1–4), <code>f</code></td>
+<td>sets <code>osc1</code>…<code>osc4</code></td>
+</tr>
+<tr>
+<td><code>/patch</code></td>
+<td><code>i</code></td>
+<td>plays playlist entry <em>i</em> (0 = first)</td>
+</tr>
+<tr>
+<td><code>/osd</code></td>
+<td><code>s</code></td>
+<td>shows text on the output</td>
+</tr>
+<tr>
+<td><code>/midi</code></td>
+<td><code>m</code></td>
+<td>injects a MIDI message</td>
+</tr>
+</tbody>
+</table>
+<p>Test from a Mac Terminal with any OSC tool, e.g. <code>oscsend</code> from liblo
+(<code>brew install liblo</code>): <code>oscsend localhost 4444 /patch i 5</code>.</p>
+<h3 id="dmx-over-art-net-artnetrs-udp-port-6454">DMX over Art-Net (<code>artnet.rs</code>) — UDP port 6454</h3>
+<p>The original had a DMX input and output port. Today DMX travels over
+Ethernet as <strong>Art-Net</strong>, which every lighting desk and USB-DMX node speaks.</p>
+<ul>
+<li><strong>Input:</strong> ArtDMX packets on the chosen universe; channels you pick
+  (default 1–8) become <code>idmx1</code>…<code>idmx8</code> as <code>value/255</code>.</li>
+<li><strong>Output:</strong> each frame <code>dmx1</code>…<code>dmx8</code> (clamped to 0–1, ×255) are sent to
+  the chosen address (default broadcast) starting at the chosen channel.</li>
+</ul>
+<h3 id="camera-camerars-macos_cameram">Camera (<code>camera.rs</code>, <code>macos_camera.m</code>)</h3>
+<p>macOS only in this version. AVFoundation (the bridge from Junkpile
+example 14) delivers 640×480 BGRA frames on its own queue. Each frame is
+converted right there into a Milkymist camera field (720×288, truncated
+to RGB565; see ENGINE.md), and the render thread takes the newest one. The
+first use triggers the macOS camera permission prompt.</p>
+<p>Other systems, or no camera: Inputs → Video input → "Image / frame folder".</p>
+<h2 id="the-app">The app</h2>
+<h3 id="windows">Windows</h3>
+<ul>
+<li><strong>output</strong>: native window created with <code>tauri::window::WindowBuilder</code>
+  (Tauri's <code>unstable</code> feature). Closing it only hides it; "Show output"
+  brings it back. "Send to display" moves it to a monitor and makes it
+  fullscreen there.</li>
+<li><strong>controls</strong>: plain HTML/CSS/JS, no bundler, no npm (<code>app/src</code>).
+  <code>withGlobalTauri</code> exposes <code>window.__TAURI__</code>.</li>
+</ul>
+<h3 id="commands-and-events">Commands and events</h3>
+<p>Every button calls a Rust function marked <code>#[tauri::command]</code> in
+<code>app/src-tauri/src/main.rs</code> (e.g. <code>load_preset</code>, <code>apply_settings</code>,
+<code>apply_source</code>). The render thread reports back through three events:
+<code>mm-status</code>, <code>mm-inspector</code>, <code>mm-message</code>.
+The capability file <code>app/src-tauri/capabilities/default.json</code> allows the
+controls window to use them.</p>
+<h3 id="files-on-disk-macos">Files on disk (macOS)</h3>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Settings, last preset, extra folders</td>
+<td><code>~/Library/Application Support/org.milkymist-rs.player/config.json</code></td>
+</tr>
+<tr>
+<td>Your saved presets</td>
+<td><code>~/Documents/Milkymist RS Presets/</code></td>
+</tr>
+<tr>
+<td>Bundled presets</td>
+<td>inside the app: <code>Milkymist RS.app/Contents/Resources/presets/</code></td>
+</tr>
+</tbody>
+</table>
+<p>Bundled presets are read-only. Editing one and pressing Save writes a copy
+into your preset folder under the name in the editor.</p>
+<h3 id="diagnostics">Diagnostics</h3>
+<p>Start the app from Terminal with <code>MILKYMIST_LOG_STATUS=1</code> to print the
+frame rate, preset and audio level once a second.</p>
+<h2 id="adding-a-feature-the-usual-path">Adding a feature: the usual path</h2>
+<ol>
+<li>Add a variant to <code>runtime::Command</code> and handle it in <code>Runtime::handle</code>.</li>
+<li>Add a <code>#[tauri::command]</code> in <code>main.rs</code> that sends it, and list it in
+   <code>generate_handler!</code>.</li>
+<li>Call it from <code>app.js</code> with <code>invoke("name", { args })</code>.</li>
+<li>If it's a setting, add a field (with a default) to <code>settings.rs</code>; old
+   <code>config.json</code> files keep loading because every field has a default.</li>
+</ol>
+<h2 id="releasing-outside-your-own-machines">Releasing outside your own machines</h2>
+<p><code>cargo tauri build</code> produces an <strong>ad-hoc signed</strong> app: it runs on the Mac
+that built it, and on others after "Open Anyway" in Privacy &amp; Security. For
+a public or commercial release:</p>
+<ol>
+<li>Join the Apple Developer Program and create a <em>Developer ID Application</em>
+   certificate.</li>
+<li>Set <code>bundle.macOS.signingIdentity</code> in <code>tauri.conf.json</code> to that
+   certificate's name, and provide notarization credentials
+   (<code>APPLE_ID</code>, <code>APPLE_PASSWORD</code>, <code>APPLE_TEAM_ID</code> environment variables);
+   <code>cargo tauri build</code> then signs and notarizes.</li>
+<li>Ship the source code with every build (GPLv3), and resolve the
+   trademark and preset-licensing points in <code>NOTICE.md</code>.</li>
+</ol><nav class="pager" aria-label="Previous and next"><a href="engine.html"><small>Previous</small>How the engine works</a><a href="validation.html" style="text-align:right"><small>Next</small>Validation</a></nav></article>
+</div>
+</main>
+<footer><div class="wrap cols">
+  <div>
+    <a class="brand" href="../index.html" style="margin-bottom:10px"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+    <p>An independent, open-source port of the Milkymist One video synthesizer and its Flickernoise software, by the
+    Milkymist project (now <a style="display:inline" href="https://m-labs.hk/">M-Labs</a>), whose presets descend from Ryan Geiss's MilkDrop. GPL-3.0. Version 0.3.2.</p>
+    <p>"Milkymist" is a trademark of Sébastien Bourdeauducq. This project is not affiliated with or endorsed by M-Labs.</p>
+  </div>
+  <div><h4>Project</h4><a href="../how-it-works.html">How it works</a><a href="../history.html">History</a><a href="../credits.html">Credits</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">Source code</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/releases">Releases</a></div>
+  <div><h4>Docs</h4><a href="../docs/installation.html">Installation</a><a href="../docs/first-run.html">First run</a><a href="../docs/midi.html">MIDI</a><a href="../docs/writing-presets.html">Writing presets</a><a href="../docs/troubleshooting.html">Troubleshooting</a></div>
+  <div><h4>Original work</h4><a href="https://github.com/m-labs/flickernoise">Flickernoise</a><a href="https://github.com/m-labs/milkymist">Milkymist SoC</a><a href="https://m-labs.hk/misc/m1/">Milkymist One</a><a href="https://www.geisswerks.com/milkdrop/">MilkDrop</a></div>
+</div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

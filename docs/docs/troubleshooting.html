@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting · milkymist-rs</title>
+<meta name="description" content="Symptoms, causes and fixes.">
+<meta property="og:title" content="Troubleshooting · milkymist-rs">
+<meta property="og:description" content="Symptoms, causes and fixes.">
+<meta property="og:image" content="../assets/img/gallery/geiss-tornado.jpg">
+<link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cousine:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<canvas id="viz" aria-hidden="true"></canvas><div class="bgstill" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+  <nav aria-label="Main"><ul><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">GitHub</a></li></ul></nav>
+  <a class="keyhint" href="#" data-open="menu-help">F1 keys</a>
+  <div class="hud" aria-live="off" title="The visual behind this page, as MilkDrop shows its preset name (press N for the next)"><b id="hud-preset"></b><span id="hud-fps"></span></div>
+</div></header>
+<div class="menu" id="menu-help" hidden role="dialog" aria-label="Keys">
+  <h4>Keys on this site</h4>
+  <table><tr><td><kbd>F1</kbd> or <kbd>?</kbd></td><td>this help</td></tr><tr><td><kbd>L</kbd></td><td>load a page (↑ ↓ Enter)</td></tr><tr><td><kbd>N</kbd></td><td>next background visual</td></tr><tr><td><kbd>Esc</kbd></td><td>close</td></tr></table>
+  <p class="foot">The same letters MilkDrop used: F1 help, L load.</p>
+</div>
+<div class="menu" id="menu-load" hidden role="dialog" aria-label="Load a page"><h4>Load page</h4><ol><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="../docs/installation.html">Installation</a></li><li><a href="../docs/first-run.html">First run</a></li><li><a href="../docs/interface.html">The control window</a></li><li><a href="../docs/presets.html">Presets</a></li><li><a href="../docs/sound.html">Sound input</a></li><li><a href="../docs/output.html">Output and picture</a></li><li><a href="../docs/camera.html">Camera and pictures</a></li><li><a href="../docs/midi.html">MIDI</a></li><li><a href="../docs/osc.html">OSC</a></li><li><a href="../docs/dmx.html">DMX over Art-Net</a></li><li><a href="../docs/writing-presets.html">Writing presets</a></li><li><a href="../docs/troubleshooting.html">Troubleshooting</a></li><li><a href="../docs/faq.html">Questions and answers</a></li><li><a href="../docs/controls.html">Controls reference</a></li><li><a href="../docs/changelog.html">Changelog</a></li></ol><p class="foot">↑ ↓ to choose, Enter to open, Esc to close</p></div>
+<main>
+<div class="wrap docs">
+<aside class="side" aria-label="Documentation"><h4>Documentation</h4><a href="index.html">Overview</a><h4>Getting started</h4><a href="installation.html">Installation</a><a href="first-run.html">First run</a><h4>User guide</h4><a href="interface.html">The control window</a><a href="presets.html">Presets</a><a href="sound.html">Sound input</a><a href="output.html">Output and picture</a><a href="camera.html">Camera and pictures</a><h4>Connecting</h4><a href="midi.html">MIDI</a><a href="osc.html">OSC</a><a href="dmx.html">DMX over Art-Net</a><h4>Creating</h4><a href="writing-presets.html">Writing presets</a><h4>Help</h4><a href="troubleshooting.html" aria-current="page">Troubleshooting</a><a href="faq.html">Questions and answers</a><h4>Reference</h4><a href="controls.html">Controls reference</a><a href="changelog.html">Changelog</a><h4>Developers</h4><a href="guide.html">Building and developing</a><a href="engine.html">How the engine works</a><a href="live.html">The live app</a><a href="validation.html">Validation</a><a href="notice.html">Notice and licences</a>
+
+<h4>Source</h4><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/blob/HEAD/docs/manual/troubleshooting.md">Edit on GitHub</a></aside>
+<article class="doc"><h1 id="troubleshooting">Troubleshooting</h1>
+<p>Start here when something doesn't work. Most problems show a message in the Controls window's status line; for more detail, start the app from Terminal (see the end of this page).</p>
+<h2 id="picture">Picture</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Output is black</td>
+<td>Blackout is on, or no sound</td>
+<td>Press <strong>B</strong>. Play some music: many presets are dark when silent.</td>
+</tr>
+<tr>
+<td>Output window is grey or frozen</td>
+<td>Rendering stopped</td>
+<td>Read the message in the Controls window. If it says "Smooth mode failed on this computer", the app has switched to Exact mode and carries on; please report the message.</td>
+</tr>
+<tr>
+<td>Choppy, <strong>⚠ over budget</strong> in the status line</td>
+<td>Feedback size too large for this computer</td>
+<td>Render tab → a smaller <strong>Feedback size</strong> (4096 → 2048).</td>
+</tr>
+<tr>
+<td>Motion judders</td>
+<td>Exact mode on a 60 Hz display</td>
+<td>Render tab → <strong>Motion → Smooth</strong>.</td>
+</tr>
+<tr>
+<td>Picture looks squashed</td>
+<td>Aspect set to <em>Stretch</em> (the original)</td>
+<td>Render tab → <strong>Aspect → 4:3 with bars</strong>.</td>
+</tr>
+<tr>
+<td>Closed the output window</td>
+<td></td>
+<td>Left column → <strong>Show output</strong>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sound">Sound</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Meters don't move</td>
+<td>Microphone permission, wrong device, or gain too low</td>
+<td>System Settings → Privacy &amp; Security → <strong>Microphone</strong>: allow Milkymist RS (or Terminal, if started from Terminal). Inputs tab: check the device; raise <strong>Gain</strong>.</td>
+</tr>
+<tr>
+<td>Visuals hardly react</td>
+<td>Input too quiet</td>
+<td>Raise <strong>Gain</strong> until the bass meter swings on the kick.</td>
+</tr>
+<tr>
+<td>Want sound from another app</td>
+<td></td>
+<td>Use BlackHole: see <a href="sound.html">Sound input</a>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="camera">Camera</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Camera shows nothing</td>
+<td>Permission, source <em>Off</em>, or the preset has no camera layer</td>
+<td>Allow in System Settings → Privacy &amp; Security → <strong>Camera</strong>. Inputs → Video input → <strong>Camera</strong>. Play a <strong>CAM</strong> preset, or raise <strong>Camera mix</strong> (CC 76).</td>
+</tr>
+<tr>
+<td>Picture turns white</td>
+<td>Video is added every frame</td>
+<td>Use a darker scene, or lower <strong>Camera mix</strong>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="midi-and-osc">MIDI and OSC</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Controller not listed</td>
+<td>Connected after start, or MIDI off</td>
+<td>Control tab → <strong>MIDI input on</strong> → <strong>Rescan devices</strong>.</td>
+</tr>
+<tr>
+<td>Knob does nothing</td>
+<td>Wrong CC or channel</td>
+<td>Watch the Control tab's monitor: it shows each message and where it went, or why nothing happened. Use <strong>Learn</strong> to map it.</td>
+</tr>
+<tr>
+<td>Channel 16 messages don't reach app-wide controls</td>
+<td>Channel 16 is reserved for preset parameters</td>
+<td>Send app-wide controls on another channel, or change the parameter channel in section 1a.</td>
+</tr>
+<tr>
+<td>OSC does nothing</td>
+<td>Wrong address or port, firewall, or another copy of the app holds port 4444</td>
+<td>Send to port <strong>4444</strong>; same Mac = <code>127.0.0.1</code>. Allow incoming connections when macOS asks. Quit other copies.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="starting-the-app">Starting the app</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Apple could not verify…" / "cannot be opened"</td>
+<td>System Settings → Privacy &amp; Security → <strong>Open Anyway</strong>. See <a href="installation.html">Installation</a>.</td>
+</tr>
+<tr>
+<td>"Milkymist RS is damaged and can't be opened"</td>
+<td>macOS blocks downloaded apps that aren't notarized this way on some versions. In Terminal: <code>xattr -cr "/Applications/Milkymist RS.app"</code>, then open it again.</td>
+</tr>
+<tr>
+<td>Want a clean start</td>
+<td>Quit, delete <code>~/Library/Application Support/org.milkymist-rs.player/config.json</code>, start again. All settings go back to defaults.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="getting-more-detail">Getting more detail</h2>
+<p>Start the app from Terminal with status printing on. If you built it, from the project folder:</p>
+<pre><code class="language-bash">MILKYMIST_LOG_STATUS=1 cargo run --release -p milkymist-app
+</code></pre>
+<p>If you installed the downloaded app (quit it first):</p>
+<pre><code class="language-bash">MILKYMIST_LOG_STATUS=1 /Applications/Milkymist\ RS.app/Contents/MacOS/*
+</code></pre>
+<p>It prints a status line every second, and every warning and error. Copy those lines into a bug report on the project's GitHub <strong>Issues</strong> page, together with your Mac model and macOS version.</p><nav class="pager" aria-label="Previous and next"><a href="writing-presets.html"><small>Previous</small>Writing presets</a><a href="faq.html" style="text-align:right"><small>Next</small>Questions and answers</a></nav></article>
+</div>
+</main>
+<footer><div class="wrap cols">
+  <div>
+    <a class="brand" href="../index.html" style="margin-bottom:10px"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+    <p>An independent, open-source port of the Milkymist One video synthesizer and its Flickernoise software, by the
+    Milkymist project (now <a style="display:inline" href="https://m-labs.hk/">M-Labs</a>), whose presets descend from Ryan Geiss's MilkDrop. GPL-3.0. Version 0.3.2.</p>
+    <p>"Milkymist" is a trademark of Sébastien Bourdeauducq. This project is not affiliated with or endorsed by M-Labs.</p>
+  </div>
+  <div><h4>Project</h4><a href="../how-it-works.html">How it works</a><a href="../history.html">History</a><a href="../credits.html">Credits</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">Source code</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/releases">Releases</a></div>
+  <div><h4>Docs</h4><a href="../docs/installation.html">Installation</a><a href="../docs/first-run.html">First run</a><a href="../docs/midi.html">MIDI</a><a href="../docs/writing-presets.html">Writing presets</a><a href="../docs/troubleshooting.html">Troubleshooting</a></div>
+  <div><h4>Original work</h4><a href="https://github.com/m-labs/flickernoise">Flickernoise</a><a href="https://github.com/m-labs/milkymist">Milkymist SoC</a><a href="https://m-labs.hk/misc/m1/">Milkymist One</a><a href="https://www.geisswerks.com/milkdrop/">MilkDrop</a></div>
+</div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

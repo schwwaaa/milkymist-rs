@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credits · milkymist-rs</title>
+<meta name="description" content="Every person, project and library milkymist-rs builds on: Flickernoise, the Milkymist SoC, MilkDrop, the preset authors, and open-source libraries, with licences.">
+<meta property="og:title" content="Credits · milkymist-rs">
+<meta property="og:description" content="Every person, project and library milkymist-rs builds on: Flickernoise, the Milkymist SoC, MilkDrop, the preset authors, and open-source libraries, with licences.">
+<meta property="og:image" content="assets/img/gallery/geiss-tornado.jpg">
+<link rel="icon" href="assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cousine:wght@400;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<canvas id="viz" aria-hidden="true"></canvas><div class="bgstill" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+  <nav aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="history.html">History</a></li><li><a href="docs/index.html">Docs</a></li><li><a href="credits.html" aria-current="page">Credits</a></li><li><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">GitHub</a></li></ul></nav>
+  <a class="keyhint" href="#" data-open="menu-help">F1 keys</a>
+  <div class="hud" aria-live="off" title="The visual behind this page, as MilkDrop shows its preset name (press N for the next)"><b id="hud-preset"></b><span id="hud-fps"></span></div>
+</div></header>
+<div class="menu" id="menu-help" hidden role="dialog" aria-label="Keys">
+  <h4>Keys on this site</h4>
+  <table><tr><td><kbd>F1</kbd> or <kbd>?</kbd></td><td>this help</td></tr><tr><td><kbd>L</kbd></td><td>load a page (↑ ↓ Enter)</td></tr><tr><td><kbd>N</kbd></td><td>next background visual</td></tr><tr><td><kbd>Esc</kbd></td><td>close</td></tr></table>
+  <p class="foot">The same letters MilkDrop used: F1 help, L load.</p>
+</div>
+<div class="menu" id="menu-load" hidden role="dialog" aria-label="Load a page"><h4>Load page</h4><ol><li><a href="index.html">Home</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="history.html">History</a></li><li><a href="docs/index.html">Docs</a></li><li><a href="credits.html" aria-current="page">Credits</a></li><li><a href="docs/installation.html">Installation</a></li><li><a href="docs/first-run.html">First run</a></li><li><a href="docs/interface.html">The control window</a></li><li><a href="docs/presets.html">Presets</a></li><li><a href="docs/sound.html">Sound input</a></li><li><a href="docs/output.html">Output and picture</a></li><li><a href="docs/camera.html">Camera and pictures</a></li><li><a href="docs/midi.html">MIDI</a></li><li><a href="docs/osc.html">OSC</a></li><li><a href="docs/dmx.html">DMX over Art-Net</a></li><li><a href="docs/writing-presets.html">Writing presets</a></li><li><a href="docs/troubleshooting.html">Troubleshooting</a></li><li><a href="docs/faq.html">Questions and answers</a></li><li><a href="docs/controls.html">Controls reference</a></li><li><a href="docs/changelog.html">Changelog</a></li></ol><p class="foot">↑ ↓ to choose, Enter to open, Esc to close</p></div>
+<main>
+<section class="band">
+  <div class="wrap">
+    <h1>Credits</h1>
+    <p class="lead">milkymist-rs exists because people designed, built, documented and shared the Milkymist One and the work it grew from. This page credits each source used, with its licence. The full legal notice is in <a href="docs/notice.html">NOTICE</a>.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The original work</h2>
+    <div class="grid2" style="margin-top:20px">
+      <div class="panel">
+        <h3><a href="https://github.com/m-labs/flickernoise">Flickernoise</a> <span class="tag">GPL-3.0</span></h3>
+        <p>The Milkymist One's VJ application, by Sébastien Bourdeauducq and contributors, including Werner Almesberger (patch compiler, MIDI). milkymist-rs translates its patch language, renderer, audio analysis, and MIDI and OSC behaviour.</p>
+      </div>
+      <div class="panel">
+        <h3><a href="https://github.com/m-labs/milkymist">Milkymist SoC</a> <span class="tag">GPL-3.0</span></h3>
+        <p>The system-on-chip inside the Milkymist One, by Sébastien Bourdeauducq and contributors. The texture-mapping unit (<code>cores/tmu2</code>), floating-point unit (<code>cores/pfpu</code>) and its sine table, and <code>libfpvm</code> define the arithmetic that Exact mode reproduces.</p>
+      </div>
+      <div class="panel">
+        <h3><a href="https://m-labs.hk/misc/m1/">Milkymist One</a> and <a href="https://m-labs.hk/">M-Labs</a></h3>
+        <p>The instrument this project reproduces, made by the Milkymist project (now M-Labs) with Sharism at Work and the Qi Hardware community. The M-Labs website, the <a href="https://git.m-labs.hk/M-Labs/web-legacy">archived Milkymist website and wiki</a> and the Flickernoise manual documented its behaviour.</p>
+      </div>
+      <div class="panel">
+        <h3><a href="https://www.geisswerks.com/milkdrop/">MilkDrop</a> <span class="tag">BSD</span></h3>
+        <p>Ryan Geiss's music visualizer, whose presets, warp equations and feedback loop Flickernoise was built on.</p>
+      </div>
+      <div class="panel">
+        <h3><a href="https://github.com/projectM-visualizer/projectm">projectM</a> 1.2.0 <span class="tag">LGPL-2.1</span></h3>
+        <p>The open-source MilkDrop reimplementation. Its waveform styling reached milkymist-rs through Flickernoise's <code>wave.c</code>.</p>
+      </div>
+      <div class="panel">
+        <h3>GD graphics library <span class="tag">GD licence</span></h3>
+        <p>By Thomas Boutell and contributors. Its thick-line drawing and clipping reached milkymist-rs through Flickernoise's <code>line.c</code>.</p>
+      </div>
+    </div>
+    <p class="small dim" style="margin-top:16px">Two data files are copied verbatim: <code>sin.rom</code> from the Milkymist SoC (<code>cores/pfpu/roms/</code>) and <code>bandfilters.h</code> from Flickernoise (<code>src/renderer/</code>).</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split">
+    <div>
+      <h2>The presets</h2>
+      <p>The 123 presets are the ones that shipped with Flickernoise. Most were converted from MilkDrop presets by their original authors, among them Geiss, Krash, Rovastar, Aderrasi, Illusion, Idiot24-7, Unchained, fiShbRaiN, EvilJim, Fvese, Che, Bmelgren, Rozzor, Telek, Zylot, Philpraxis, Jeremie and nil. They were adapted for the Milkymist One by Sébastien Bourdeauducq (Lekernel), Werner Almesberger and other Milkymist contributors.</p>
+      <p>Each author is named in the preset's file name. The images <code>m_logo.png</code> and <code>pleiades.jpg</code> come with the presets.</p>
+      <p class="small dim">If you redistribute milkymist-rs commercially, review the presets' redistribution terms first; see <a href="docs/notice.html">NOTICE</a>.</p>
+    </div>
+    <figure style="margin:0"><img class="shot" src="assets/img/gallery/aderrasi-airs.jpg" alt="Aderrasi – Airs rendered by milkymist-rs" loading="lazy"><figcaption>Aderrasi – Airs, one of the converted MilkDrop presets.</figcaption></figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Material in this repository</h2>
+    <div class="scroll" style="margin-top:16px">
+      <table>
+        <thead><tr><th>Material</th><th>Source</th><th>Licence</th></tr></thead>
+        <tbody>
+          <tr><td>On-screen text font (<code>DejaVuSans.ttf</code>)</td><td><a href="https://dejavu-fonts.github.io/">DejaVu fonts</a>, derived from Bitstream Vera, the font Flickernoise used</td><td>Bitstream Vera licence and public domain</td></tr>
+          <tr><td>macOS camera bridge (<code>macos_camera.m</code>)</td><td>Junkpile example 14, © 2026 schwwaaa</td><td>MIT</td></tr>
+          <tr><td>Logo lettering, converted to outlines</td><td><a href="https://rsms.me/inter/">Inter</a> by Rasmus Andersson</td><td>SIL Open Font License 1.1</td></tr>
+          <tr><td>Logo artwork</td><td>Original to this project; no Milkymist or M-Labs artwork</td><td>GPL-3.0, with the project</td></tr>
+          <tr><td>Website fonts</td><td><a href="https://fonts.google.com/specimen/Inter">Inter</a>, <a href="https://fonts.google.com/specimen/Inter+Tight">Inter Tight</a>, <a href="https://fonts.google.com/specimen/JetBrains+Mono">JetBrains Mono</a> via Google Fonts</td><td>SIL Open Font License 1.1</td></tr>
+          <tr><td>Website pictures</td><td>Rendered by milkymist-rs from the presets; screenshots of the app</td><td>GPL-3.0, with the project</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 style="margin-top:48px">Rust libraries</h2>
+    <div class="scroll" style="margin-top:16px">
+      <table>
+        <thead><tr><th>Library</th><th>What it does here</th><th>Licence</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://github.com/gfx-rs/wgpu">wgpu</a>, naga</td><td>GPU access (Metal, Vulkan) and the WGSL shader compiler</td><td>MIT or Apache-2.0</td></tr>
+          <tr><td><a href="https://github.com/tauri-apps/tauri">Tauri</a></td><td>Desktop windows and app packaging</td><td>Apache-2.0 or MIT</td></tr>
+          <tr><td><a href="https://github.com/rustaudio/cpal">cpal</a></td><td>Audio input</td><td>Apache-2.0</td></tr>
+          <tr><td><a href="https://github.com/Boddlnagg/midir">midir</a></td><td>MIDI input</td><td>MIT</td></tr>
+          <tr><td><a href="https://github.com/klingtnet/rosc">rosc</a></td><td>OSC</td><td>MIT or Apache-2.0</td></tr>
+          <tr><td><a href="https://github.com/PolyMeilex/rfd">rfd</a></td><td>File and folder dialogs</td><td>MIT</td></tr>
+          <tr><td><a href="https://github.com/mooman219/fontdue">fontdue</a></td><td>On-screen display text</td><td>MIT, Apache-2.0 or Zlib</td></tr>
+          <tr><td><a href="https://github.com/image-rs/image-png">png</a>, <a href="https://github.com/image-rs/jpeg-decoder">jpeg-decoder</a></td><td>Pictures</td><td>MIT or Apache-2.0</td></tr>
+          <tr><td><a href="https://github.com/ruuda/hound">hound</a></td><td>WAV input for offline rendering</td><td>Apache-2.0</td></tr>
+          <tr><td>bytemuck, pollster, serde, serde_json, clap, anyhow</td><td>Plumbing</td><td>MIT, Apache-2.0 or Zlib</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small dim" style="margin-top:12px">All are compatible with distribution under GPL-3.0. <code>cargo tree</code> lists their own dependencies.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap grid2">
+    <div>
+      <h2>Licence</h2>
+      <p>milkymist-rs is a translation of Flickernoise and the Milkymist SoC, both GPL-3.0, so it is distributed under the same licence: <b>GPL-3.0-only</b>. You may share, change and sell it. Anyone who receives a build is entitled to its complete source code under the same terms.</p>
+      <p><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/blob/HEAD/LICENSE">Read the licence</a></p>
+    </div>
+    <div>
+      <h2>Trademark</h2>
+      <p>"Milkymist" is a trademark of Sébastien Bourdeauducq. milkymist-rs is an independent project, not affiliated with or endorsed by M-Labs. The name describes what the code is: a Rust port of Milkymist software. Anyone publishing a product should choose a different name or get permission.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer><div class="wrap cols">
+  <div>
+    <a class="brand" href="index.html" style="margin-bottom:10px"><img src="assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+    <p>An independent, open-source port of the Milkymist One video synthesizer and its Flickernoise software, by the
+    Milkymist project (now <a style="display:inline" href="https://m-labs.hk/">M-Labs</a>), whose presets descend from Ryan Geiss's MilkDrop. GPL-3.0. Version 0.3.2.</p>
+    <p>"Milkymist" is a trademark of Sébastien Bourdeauducq. This project is not affiliated with or endorsed by M-Labs.</p>
+  </div>
+  <div><h4>Project</h4><a href="how-it-works.html">How it works</a><a href="history.html">History</a><a href="credits.html">Credits</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">Source code</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/releases">Releases</a></div>
+  <div><h4>Docs</h4><a href="docs/installation.html">Installation</a><a href="docs/first-run.html">First run</a><a href="docs/midi.html">MIDI</a><a href="docs/writing-presets.html">Writing presets</a><a href="docs/troubleshooting.html">Troubleshooting</a></div>
+  <div><h4>Original work</h4><a href="https://github.com/m-labs/flickernoise">Flickernoise</a><a href="https://github.com/m-labs/milkymist">Milkymist SoC</a><a href="https://m-labs.hk/misc/m1/">Milkymist One</a><a href="https://www.geisswerks.com/milkdrop/">MilkDrop</a></div>
+</div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

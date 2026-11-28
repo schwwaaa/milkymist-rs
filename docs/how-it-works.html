@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works · milkymist-rs</title>
+<meta name="description" content="How milkymist-rs was ported from the Flickernoise and Milkymist SoC sources: the feedback loop, the bit-exact CPU reference, the GPU shaders, and smooth mode.">
+<meta property="og:title" content="How it works · milkymist-rs">
+<meta property="og:description" content="How milkymist-rs was ported from the Flickernoise and Milkymist SoC sources: the feedback loop, the bit-exact CPU reference, the GPU shaders, and smooth mode.">
+<meta property="og:image" content="assets/img/gallery/geiss-tornado.jpg">
+<link rel="icon" href="assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cousine:wght@400;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<canvas id="viz" aria-hidden="true"></canvas><div class="bgstill" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+  <nav aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="how-it-works.html" aria-current="page">How it works</a></li><li><a href="history.html">History</a></li><li><a href="docs/index.html">Docs</a></li><li><a href="credits.html">Credits</a></li><li><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">GitHub</a></li></ul></nav>
+  <a class="keyhint" href="#" data-open="menu-help">F1 keys</a>
+  <div class="hud" aria-live="off" title="The visual behind this page, as MilkDrop shows its preset name (press N for the next)"><b id="hud-preset"></b><span id="hud-fps"></span></div>
+</div></header>
+<div class="menu" id="menu-help" hidden role="dialog" aria-label="Keys">
+  <h4>Keys on this site</h4>
+  <table><tr><td><kbd>F1</kbd> or <kbd>?</kbd></td><td>this help</td></tr><tr><td><kbd>L</kbd></td><td>load a page (↑ ↓ Enter)</td></tr><tr><td><kbd>N</kbd></td><td>next background visual</td></tr><tr><td><kbd>Esc</kbd></td><td>close</td></tr></table>
+  <p class="foot">The same letters MilkDrop used: F1 help, L load.</p>
+</div>
+<div class="menu" id="menu-load" hidden role="dialog" aria-label="Load a page"><h4>Load page</h4><ol><li><a href="index.html">Home</a></li><li><a href="how-it-works.html" aria-current="page">How it works</a></li><li><a href="history.html">History</a></li><li><a href="docs/index.html">Docs</a></li><li><a href="credits.html">Credits</a></li><li><a href="docs/installation.html">Installation</a></li><li><a href="docs/first-run.html">First run</a></li><li><a href="docs/interface.html">The control window</a></li><li><a href="docs/presets.html">Presets</a></li><li><a href="docs/sound.html">Sound input</a></li><li><a href="docs/output.html">Output and picture</a></li><li><a href="docs/camera.html">Camera and pictures</a></li><li><a href="docs/midi.html">MIDI</a></li><li><a href="docs/osc.html">OSC</a></li><li><a href="docs/dmx.html">DMX over Art-Net</a></li><li><a href="docs/writing-presets.html">Writing presets</a></li><li><a href="docs/troubleshooting.html">Troubleshooting</a></li><li><a href="docs/faq.html">Questions and answers</a></li><li><a href="docs/controls.html">Controls reference</a></li><li><a href="docs/changelog.html">Changelog</a></li></ol><p class="foot">↑ ↓ to choose, Enter to open, Esc to close</p></div>
+<main>
+<section class="band">
+  <div class="wrap">
+    <h1>How it works</h1>
+    <p class="lead">milkymist-rs was written from the original source code, not from screenshots. Each part of the Milkymist One was read in C or Verilog and translated to Rust or a GPU shader, keeping the hardware's arithmetic.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap split">
+    <div>
+      <h2>The idea: a feedback loop</h2>
+      <p>A Milkymist preset never draws a picture from scratch. Every frame it takes the previous frame and copies it back slightly changed: zoomed, turned, bent by a grid of 33 × 33 points. It darkens the copy a little, then draws fresh waveforms and borders on top.</p>
+      <p>Repeat that 24 times a second and a single line becomes a tunnel, a spiral or a flower. The preset's equations decide the zoom, rotation, colours and warp for each frame, from the sound and your controllers.</p>
+      <p>The visuals behind every page of this website are this loop, in a few lines of JavaScript: copy the last frame through a small mesh (zoom, turn, wobble), keep part of its brightness, draw a wave. Press <kbd>N</kbd> to switch to another one.</p>
+    </div>
+    <div class="panel">
+      <div class="fig" id="loopfig" style="min-height:320px" role="img" aria-label="The loop: the previous frame is warped by the mesh, darkened by decay, waveforms and layers are drawn on top, the result is shown and becomes the next frame's input."></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>From the original sources to Rust</h2>
+    <p class="lead">Every row is a part of the original that was read and translated.</p>
+    <div class="scroll" style="margin-top:20px">
+      <table>
+        <thead><tr><th>Original (C / Verilog)</th><th>What it does</th><th>In milkymist-rs</th></tr></thead>
+        <tbody>
+          <tr><td>Flickernoise <code>compiler/</code>, Milkymist <code>libfpvm</code></td><td>Parses patches and compiles them for the floating-point unit</td><td><code>crates/fnp</code>: parser, compiler, evaluator</td></tr>
+          <tr><td>Milkymist SoC <code>cores/pfpu</code> and its sine ROM</td><td>Runs the per-frame and per-vertex equations</td><td><code>crates/fnp/src/math.rs</code>, with <code>sin.rom</code> copied verbatim</td></tr>
+          <tr><td>Flickernoise <code>renderer/analyzer.c</code>, <code>bandfilters.h</code></td><td>Bass, mid and treble from 2,000-sample blocks of sound</td><td><code>crates/mm-audio</code></td></tr>
+          <tr><td>Milkymist SoC <code>cores/tmu2</code></td><td>Texture-mapping unit: warp, darken, blend</td><td><code>tmu.rs</code> (CPU reference) and <code>tmu.wgsl</code> (GPU)</td></tr>
+          <tr><td>Flickernoise <code>renderer/raster.c</code>, <code>eval.c</code></td><td>Builds each frame: warp, video echo, image and camera layers</td><td><code>crates/mm-engine/src/plan.rs</code></td></tr>
+          <tr><td>Flickernoise <code>renderer/wave.c</code>, <code>line.c</code></td><td>Waveforms, borders, motion vectors</td><td><code>overlay.rs</code> and <code>overlay.wgsl</code></td></tr>
+          <tr><td>Flickernoise <code>renderer/stimuli.c</code>, <code>sampler.c</code></td><td>MIDI behaviour, the audio clock</td><td><code>crates/mm-live</code></td></tr>
+          <tr><td>Flickernoise GUI (MTK toolkit)</td><td>Control screens</td><td><code>app/</code>: a Tauri desktop app in Rust and HTML</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>How we know it's right</h2>
+    <div class="grid2" style="margin-top:20px">
+      <div class="panel"><h3>1. A CPU reference first</h3><p>Every rule the hardware applies to a pixel is written once in plain Rust, integer for integer, and checked against the Verilog. Examples: RGB565 colour, darkening that rounds down, 6-bit bilinear filtering, the PFPU's table sine. This is the specification.</p></div>
+      <div class="panel"><h3>2. The GPU, proven equal</h3><p>The same rules run as WGSL compute shaders through wgpu. A test renders real presets on both and requires the same output, bit for bit, at 512² and at high resolution.</p></div>
+      <div class="panel"><h3>3. The presets are the test suite</h3><p>All 123 Flickernoise presets are parsed, compiled and rendered in the tests. If a change breaks one, the build fails.</p></div>
+      <div class="panel"><h3>4. Additions stay outside the reference</h3><p>High resolution, HD softening, 10-bit colour and smooth frames are separate, measured layers. Exact mode stays bit-exact. Smooth mode is compared with it on every preset.</p></div>
+    </div>
+    <p style="margin-top:20px">The details are in <a href="docs/engine.html">How the engine works</a> and the record of every check in <a href="docs/validation.html">Validation</a>.</p>
+  </div>
+</section>
+
+<section class="band" id="smooth">
+  <div class="wrap split">
+    <div>
+      <h2>Smooth mode, explained</h2>
+      <p>Presets describe motion per frame at 24 frames per second. <code>zoom = 1.01</code> means "grow 1 % each frame", and the waveform is stamped into the picture once per frame. On a 60 Hz display, 24 fps judders, because frames are held for 3, 2, 3, 2 refreshes.</p>
+      <p>Simply running the loop 60 times a second would change the look: dots become streaks, and each extra copy blurs a little. So Smooth mode leaves the loop alone. It still runs 24 times a second, exactly as in Exact mode.</p>
+      <p>The frames in between are <b>views, not new frames</b>. At a point 40 % of the way to the next frame, the screen shows the current picture moved 40 % along the next frame's warp and darkened by 40 % of its fade. At 100 %, that view equals the next real frame, pixel for pixel, and a test checks it. So motion flows with no jump, and nothing builds up over time. The cost is one frame (42 ms) of delay, because the next frame's warp must be known before the frames leading to it are shown.</p>
+      <p><b>10-bit colour.</b> At 4K, RGB565's 32 levels of red and blue band visibly. Smooth mode stores 10 bits per channel. The hardware's habit of rounding down while darkening, which clears faint trails, is added back on average, so trails fade as on the original.</p>
+    </div>
+    <figure style="margin:0">
+      <img class="shot" src="assets/img/smooth-vs-exact.jpg" alt="Geiss – Tornado after four seconds: Exact mode on the left, Smooth mode on the right; the same green wire shapes and brightness" loading="lazy">
+      <figcaption>Geiss – Tornado after 4 seconds of the same sound. Left: Exact. Right: Smooth. Feedback is chaotic, so the two are never identical; shapes, brightness and colour match. Over all bundled presets the median difference is 0.6 out of 255 per colour channel.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>What's inside</h2>
+    <div class="grid3" style="margin-top:20px">
+      <div class="panel"><h3><code>fnp</code></h3><p>The Flickernoise patch language: parser, compiler, and the PFPU's arithmetic.</p></div>
+      <div class="panel"><h3><code>mm-audio</code></h3><p>Sound analysis into bass, mid and treble, plus test signals.</p></div>
+      <div class="panel"><h3><code>mm-engine</code></h3><p>Rendering: the CPU reference, the wgpu compute engine and its shaders, and the presenter.</p></div>
+      <div class="panel"><h3><code>mm-live</code></h3><p>The live runtime: clocks, audio, MIDI, OSC, Art-Net and camera, and settings.</p></div>
+      <div class="panel"><h3><code>mmrender</code></h3><p>The offline renderer: a preset and a WAV file in, PNG frames out.</p></div>
+      <div class="panel"><h3><code>app</code></h3><p>The desktop app: Tauri windows in Rust, the control window in HTML and JavaScript.</p></div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+  // The feedback loop as a ring of four stations.
+  const s = document.getElementById("loopfig");
+  const draw = () => {
+    const W = s.clientWidth, H = s.clientHeight, cx = W / 2, cy = H / 2;
+    const r = Math.min(W * 0.26, H * 0.36);
+    const st = [["Previous frame", "#2bd2ff"], ["Warp", "#9b7bff"], ["Darken", "#9b7bff"], ["Draw waves", "#ff6fae"]];
+    let o = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="10"/>`;
+    o += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#9b7bff" stroke-width="3" stroke-dasharray="10 14" opacity=".8"/>`;
+    st.forEach(([label, c], i) => {
+      const a = -Math.PI / 2 + i * Math.PI / 2;
+      const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+      o += `<circle cx="${x}" cy="${y}" r="13" fill="${c}"/>`;
+      const anchor = i === 1 ? "start" : i === 3 ? "end" : "middle";
+      const dx = i === 1 ? 22 : i === 3 ? -22 : 0, dy = i === 0 ? -22 : i === 2 ? 32 : 5;
+            o += `<text x="${x + dx}" y="${y + dy}" text-anchor="${anchor}" style="fill:#ece9f5">${label}</text>`;
+    });
+    o += `<text x="${cx}" y="${cy - 4}" text-anchor="middle">24 times</text><text x="${cx}" y="${cy + 16}" text-anchor="middle">a second</text>`;
+    s.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${o}</svg>`;
+  };
+  const ro = new ResizeObserver(draw);
+  ro.observe(s);
+}
+</script>
+
+</main>
+<footer><div class="wrap cols">
+  <div>
+    <a class="brand" href="index.html" style="margin-bottom:10px"><img src="assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+    <p>An independent, open-source port of the Milkymist One video synthesizer and its Flickernoise software, by the
+    Milkymist project (now <a style="display:inline" href="https://m-labs.hk/">M-Labs</a>), whose presets descend from Ryan Geiss's MilkDrop. GPL-3.0. Version 0.3.2.</p>
+    <p>"Milkymist" is a trademark of Sébastien Bourdeauducq. This project is not affiliated with or endorsed by M-Labs.</p>
+  </div>
+  <div><h4>Project</h4><a href="how-it-works.html">How it works</a><a href="history.html">History</a><a href="credits.html">Credits</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">Source code</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/releases">Releases</a></div>
+  <div><h4>Docs</h4><a href="docs/installation.html">Installation</a><a href="docs/first-run.html">First run</a><a href="docs/midi.html">MIDI</a><a href="docs/writing-presets.html">Writing presets</a><a href="docs/troubleshooting.html">Troubleshooting</a></div>
+  <div><h4>Original work</h4><a href="https://github.com/m-labs/flickernoise">Flickernoise</a><a href="https://github.com/m-labs/milkymist">Milkymist SoC</a><a href="https://m-labs.hk/misc/m1/">Milkymist One</a><a href="https://www.geisswerks.com/milkdrop/">MilkDrop</a></div>
+</div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

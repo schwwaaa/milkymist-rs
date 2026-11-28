@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Output and picture · milkymist-rs</title>
+<meta name="description" content="Projector output, Smooth or Exact motion, resolution, aspect.">
+<meta property="og:title" content="Output and picture · milkymist-rs">
+<meta property="og:description" content="Projector output, Smooth or Exact motion, resolution, aspect.">
+<meta property="og:image" content="../assets/img/gallery/geiss-tornado.jpg">
+<link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cousine:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<canvas id="viz" aria-hidden="true"></canvas><div class="bgstill" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+  <nav aria-label="Main"><ul><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">GitHub</a></li></ul></nav>
+  <a class="keyhint" href="#" data-open="menu-help">F1 keys</a>
+  <div class="hud" aria-live="off" title="The visual behind this page, as MilkDrop shows its preset name (press N for the next)"><b id="hud-preset"></b><span id="hud-fps"></span></div>
+</div></header>
+<div class="menu" id="menu-help" hidden role="dialog" aria-label="Keys">
+  <h4>Keys on this site</h4>
+  <table><tr><td><kbd>F1</kbd> or <kbd>?</kbd></td><td>this help</td></tr><tr><td><kbd>L</kbd></td><td>load a page (↑ ↓ Enter)</td></tr><tr><td><kbd>N</kbd></td><td>next background visual</td></tr><tr><td><kbd>Esc</kbd></td><td>close</td></tr></table>
+  <p class="foot">The same letters MilkDrop used: F1 help, L load.</p>
+</div>
+<div class="menu" id="menu-load" hidden role="dialog" aria-label="Load a page"><h4>Load page</h4><ol><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="../docs/installation.html">Installation</a></li><li><a href="../docs/first-run.html">First run</a></li><li><a href="../docs/interface.html">The control window</a></li><li><a href="../docs/presets.html">Presets</a></li><li><a href="../docs/sound.html">Sound input</a></li><li><a href="../docs/output.html">Output and picture</a></li><li><a href="../docs/camera.html">Camera and pictures</a></li><li><a href="../docs/midi.html">MIDI</a></li><li><a href="../docs/osc.html">OSC</a></li><li><a href="../docs/dmx.html">DMX over Art-Net</a></li><li><a href="../docs/writing-presets.html">Writing presets</a></li><li><a href="../docs/troubleshooting.html">Troubleshooting</a></li><li><a href="../docs/faq.html">Questions and answers</a></li><li><a href="../docs/controls.html">Controls reference</a></li><li><a href="../docs/changelog.html">Changelog</a></li></ol><p class="foot">↑ ↓ to choose, Enter to open, Esc to close</p></div>
+<main>
+<div class="wrap docs">
+<aside class="side" aria-label="Documentation"><h4>Documentation</h4><a href="index.html">Overview</a><h4>Getting started</h4><a href="installation.html">Installation</a><a href="first-run.html">First run</a><h4>User guide</h4><a href="interface.html">The control window</a><a href="presets.html">Presets</a><a href="sound.html">Sound input</a><a href="output.html" aria-current="page">Output and picture</a><a href="camera.html">Camera and pictures</a><h4>Connecting</h4><a href="midi.html">MIDI</a><a href="osc.html">OSC</a><a href="dmx.html">DMX over Art-Net</a><h4>Creating</h4><a href="writing-presets.html">Writing presets</a><h4>Help</h4><a href="troubleshooting.html">Troubleshooting</a><a href="faq.html">Questions and answers</a><h4>Reference</h4><a href="controls.html">Controls reference</a><a href="changelog.html">Changelog</a><h4>Developers</h4><a href="guide.html">Building and developing</a><a href="engine.html">How the engine works</a><a href="live.html">The live app</a><a href="validation.html">Validation</a><a href="notice.html">Notice and licences</a>
+
+<h4>Source</h4><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/blob/HEAD/docs/manual/output.md">Edit on GitHub</a></aside>
+<article class="doc"><h1 id="output-and-picture">Output and picture</h1>
+<h2 id="the-output-window">The output window</h2>
+<p>The <strong>Output</strong> window shows the visuals and nothing else, the same as the Milkymist One's video output.</p>
+<ul>
+<li><strong>Send to a projector:</strong> connect it, choose it in the left column's <strong>Output</strong> list, click <strong>Send to display</strong>. The window moves there and goes fullscreen.</li>
+<li><strong>Fullscreen:</strong> <strong>F</strong> or the <strong>Fullscreen</strong> button.</li>
+<li><strong>Closed it by accident?</strong> Click <strong>Show output</strong>.</li>
+<li><strong>Blackout:</strong> <strong>B</strong>, the <strong>Blackout</strong> button, MIDI CC 80 or OSC <code>/mm/blackout</code>.</li>
+</ul>
+<h2 id="motion-smooth-or-exact">Motion: Smooth or Exact</h2>
+<p>Render tab → <strong>Motion</strong>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Smooth (default)</th>
+<th>Exact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frames per second</td>
+<td>60 (or your display's rate)</td>
+<td>24, as on the hardware</td>
+</tr>
+<tr>
+<td>Colour</td>
+<td>10 bits per channel</td>
+<td>16-bit RGB565, as on the hardware</td>
+</tr>
+<tr>
+<td>Matches the hardware</td>
+<td>Same shapes, colours and timing</td>
+<td>Bit for bit</td>
+</tr>
+<tr>
+<td>Delay from sound to picture</td>
+<td>One original frame (42 ms) more</td>
+<td>As the original</td>
+</tr>
+<tr>
+<td>Best for</td>
+<td>Performing, projection, 4K</td>
+<td>Reference, the authentic crunchy look</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How Smooth works.</strong> Every preset describes its motion per frame at 24 frames a second. Smooth mode still runs the preset exactly 24 times a second. Each frame your display shows in between is the last frame moved part of the way toward the next. The motion is fluid, and nothing drifts away from what the preset would do.</p>
+<p><strong>Smooth frame rate:</strong> <em>60 fps</em> (default), <em>Match display</em> (for 120 Hz screens) or <em>30 fps</em>.</p>
+<h2 id="resolution">Resolution</h2>
+<p>Render tab → <strong>Resolution → Feedback size</strong>. The feedback image is the picture the preset keeps transforming, frame after frame.</p>
+<table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>512</td>
+<td>The original. Soft, chunky, authentic.</td>
+</tr>
+<tr>
+<td>1024, 2048</td>
+<td>Sharper, still light on the computer.</td>
+</tr>
+<tr>
+<td>4096 (4K)</td>
+<td>The default. Very fine lines.</td>
+</tr>
+<tr>
+<td>8192 (8K)</td>
+<td>Heaviest; check the status line's <em>work</em> figure.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>HD softening</strong> blurs each frame just enough to keep the soft look of 512 at higher sizes, so you get the original's character without its blockiness.</p>
+<p><strong>A/B compare</strong> shows 512 on the left half and your chosen size on the right, to compare.</p>
+<p>If the status line shows <strong>⚠ over budget</strong>, the computer can't draw the chosen size fast enough. Choose a smaller size.</p>
+<h2 id="picture">Picture</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Choices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Aspect</strong></td>
+<td><em>Stretch</em> (the original: the square image fills the screen), <em>4:3 with bars</em>, <em>4:3 cropped to fill</em></td>
+</tr>
+<tr>
+<td><strong>Math</strong></td>
+<td><em>PFPU</em> (the hardware's own arithmetic, authentic) or <em>IEEE float</em> (standard computer arithmetic; tiny differences in some presets)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="on-screen-text">On-screen text</h2>
+<ul>
+<li><strong>Show preset name on change</strong> (left column) fades each preset's name in, as the original did.</li>
+<li><strong>T</strong> shows the current name again.</li>
+<li>Type in <strong>On-screen text…</strong> and click <strong>Show</strong> to display any text. OSC <code>/osd text</code> does the same from another program.</li>
+</ul><nav class="pager" aria-label="Previous and next"><a href="sound.html"><small>Previous</small>Sound input</a><a href="camera.html" style="text-align:right"><small>Next</small>Camera and pictures</a></nav></article>
+</div>
+</main>
+<footer><div class="wrap cols">
+  <div>
+    <a class="brand" href="../index.html" style="margin-bottom:10px"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+    <p>An independent, open-source port of the Milkymist One video synthesizer and its Flickernoise software, by the
+    Milkymist project (now <a style="display:inline" href="https://m-labs.hk/">M-Labs</a>), whose presets descend from Ryan Geiss's MilkDrop. GPL-3.0. Version 0.3.2.</p>
+    <p>"Milkymist" is a trademark of Sébastien Bourdeauducq. This project is not affiliated with or endorsed by M-Labs.</p>
+  </div>
+  <div><h4>Project</h4><a href="../how-it-works.html">How it works</a><a href="../history.html">History</a><a href="../credits.html">Credits</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">Source code</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/releases">Releases</a></div>
+  <div><h4>Docs</h4><a href="../docs/installation.html">Installation</a><a href="../docs/first-run.html">First run</a><a href="../docs/midi.html">MIDI</a><a href="../docs/writing-presets.html">Writing presets</a><a href="../docs/troubleshooting.html">Troubleshooting</a></div>
+  <div><h4>Original work</h4><a href="https://github.com/m-labs/flickernoise">Flickernoise</a><a href="https://github.com/m-labs/milkymist">Milkymist SoC</a><a href="https://m-labs.hk/misc/m1/">Milkymist One</a><a href="https://www.geisswerks.com/milkdrop/">MilkDrop</a></div>
+</div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

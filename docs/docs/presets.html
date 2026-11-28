@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presets · milkymist-rs</title>
+<meta name="description" content="Playing, finding, auto-switching and mashing up presets; adding your own.">
+<meta property="og:title" content="Presets · milkymist-rs">
+<meta property="og:description" content="Playing, finding, auto-switching and mashing up presets; adding your own.">
+<meta property="og:image" content="../assets/img/gallery/geiss-tornado.jpg">
+<link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cousine:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<canvas id="viz" aria-hidden="true"></canvas><div class="bgstill" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+  <nav aria-label="Main"><ul><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">GitHub</a></li></ul></nav>
+  <a class="keyhint" href="#" data-open="menu-help">F1 keys</a>
+  <div class="hud" aria-live="off" title="The visual behind this page, as MilkDrop shows its preset name (press N for the next)"><b id="hud-preset"></b><span id="hud-fps"></span></div>
+</div></header>
+<div class="menu" id="menu-help" hidden role="dialog" aria-label="Keys">
+  <h4>Keys on this site</h4>
+  <table><tr><td><kbd>F1</kbd> or <kbd>?</kbd></td><td>this help</td></tr><tr><td><kbd>L</kbd></td><td>load a page (↑ ↓ Enter)</td></tr><tr><td><kbd>N</kbd></td><td>next background visual</td></tr><tr><td><kbd>Esc</kbd></td><td>close</td></tr></table>
+  <p class="foot">The same letters MilkDrop used: F1 help, L load.</p>
+</div>
+<div class="menu" id="menu-load" hidden role="dialog" aria-label="Load a page"><h4>Load page</h4><ol><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="../docs/installation.html">Installation</a></li><li><a href="../docs/first-run.html">First run</a></li><li><a href="../docs/interface.html">The control window</a></li><li><a href="../docs/presets.html">Presets</a></li><li><a href="../docs/sound.html">Sound input</a></li><li><a href="../docs/output.html">Output and picture</a></li><li><a href="../docs/camera.html">Camera and pictures</a></li><li><a href="../docs/midi.html">MIDI</a></li><li><a href="../docs/osc.html">OSC</a></li><li><a href="../docs/dmx.html">DMX over Art-Net</a></li><li><a href="../docs/writing-presets.html">Writing presets</a></li><li><a href="../docs/troubleshooting.html">Troubleshooting</a></li><li><a href="../docs/faq.html">Questions and answers</a></li><li><a href="../docs/controls.html">Controls reference</a></li><li><a href="../docs/changelog.html">Changelog</a></li></ol><p class="foot">↑ ↓ to choose, Enter to open, Esc to close</p></div>
+<main>
+<div class="wrap docs">
+<aside class="side" aria-label="Documentation"><h4>Documentation</h4><a href="index.html">Overview</a><h4>Getting started</h4><a href="installation.html">Installation</a><a href="first-run.html">First run</a><h4>User guide</h4><a href="interface.html">The control window</a><a href="presets.html" aria-current="page">Presets</a><a href="sound.html">Sound input</a><a href="output.html">Output and picture</a><a href="camera.html">Camera and pictures</a><h4>Connecting</h4><a href="midi.html">MIDI</a><a href="osc.html">OSC</a><a href="dmx.html">DMX over Art-Net</a><h4>Creating</h4><a href="writing-presets.html">Writing presets</a><h4>Help</h4><a href="troubleshooting.html">Troubleshooting</a><a href="faq.html">Questions and answers</a><h4>Reference</h4><a href="controls.html">Controls reference</a><a href="changelog.html">Changelog</a><h4>Developers</h4><a href="guide.html">Building and developing</a><a href="engine.html">How the engine works</a><a href="live.html">The live app</a><a href="validation.html">Validation</a><a href="notice.html">Notice and licences</a>
+
+<h4>Source</h4><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/blob/HEAD/docs/manual/presets.md">Edit on GitHub</a></aside>
+<article class="doc"><h1 id="presets">Presets</h1>
+<p>A <strong>preset</strong> (also called a <em>patch</em>) is a small program, a <code>.fnp</code> text file, that describes the visuals. It decides how the picture zooms, turns and fades each frame, what colour the waveforms are, and how all of it follows the music. milkymist-rs comes with the 123 presets of the original Milkymist One, most of them converted from MilkDrop presets. Their authors are in the file names, for example <em>Geiss – Tornado</em> or <em>Rovastar – Hallucinogenic Pyramids</em>.</p>
+<h2 id="playing-presets">Playing presets</h2>
+<ul>
+<li><strong>Click</strong> a preset in the <strong>Library</strong> tab to play it.</li>
+<li><strong>→</strong> or <strong>Space</strong>: next. <strong>←</strong>: previous. Or the <strong>◀ Prev · Next ▶</strong> buttons.</li>
+<li><strong>Filter presets…</strong>: type part of a name or an author.</li>
+<li>From a controller: MIDI <strong>Program Change</strong> <em>n</em> or OSC <code>/patch n</code> plays entry <em>n</em> of the Library (0 = first).</li>
+</ul>
+<h2 id="tags">Tags</h2>
+<p>Some presets use more than sound. The Library marks them:</p>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Uses</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CAM</strong></td>
+<td>The camera or video input</td>
+<td>Choose a source in <em>Inputs → Video input</em>. See <a href="camera.html">Camera</a>.</td>
+</tr>
+<tr>
+<td><strong>IMG</strong></td>
+<td>Pictures that come with the preset</td>
+<td>Nothing: they load automatically.</td>
+</tr>
+<tr>
+<td><strong>DMX</strong></td>
+<td>DMX input from a lighting desk</td>
+<td>Set up Art-Net in <em>Inputs → DMX</em>. See <a href="dmx.html">DMX</a>.</td>
+</tr>
+</tbody>
+</table>
+<p>Every preset, tagged or not, can be controlled by MIDI and OSC.</p>
+<h2 id="auto-switch">Auto-switch</h2>
+<p>In the left column, tick <strong>Auto-switch every … s</strong> and set the seconds. The app moves to the next preset on its own; <strong>Random order</strong> picks them at random. <strong>A</strong> toggles auto-switch from the keyboard.</p>
+<h2 id="mashups">Mashups</h2>
+<p>A mashup plays several presets at once, alternating frame by frame, the way the original's "mashup" mode did.</p>
+<ol>
+<li>In the Library, hold <strong>⌘</strong> and click two or more presets.</li>
+<li>Click <strong>Mashup selected</strong>.</li>
+</ol>
+<h2 id="your-own-presets">Your own presets</h2>
+<ul>
+<li><strong>Add folder…</strong> adds a folder of <code>.fnp</code> files to the Library. <strong>Rescan</strong> reloads its contents after you change files.</li>
+<li><strong>Edit</strong> (or double-click a preset) opens it in the <a href="writing-presets.html">Editor</a>.</li>
+<li><strong>Save</strong> in the Editor writes your version to <code>Documents/Milkymist RS Presets</code>, which is always in the Library.</li>
+</ul>
+<p>Presets written for the Milkymist One or Flickernoise work as they are.</p>
+<h2 id="changing-a-preset-live">Changing a preset live</h2>
+<p>Every preset's 74 built-in values (zoom, rotation, decay, wave colour and more) can be moved by MIDI or OSC, without editing code. The Control tab, section 4, lists them for the playing preset, with a slider to try each one. See <a href="midi.html">MIDI</a>.</p><nav class="pager" aria-label="Previous and next"><a href="interface.html"><small>Previous</small>The control window</a><a href="sound.html" style="text-align:right"><small>Next</small>Sound input</a></nav></article>
+</div>
+</main>
+<footer><div class="wrap cols">
+  <div>
+    <a class="brand" href="../index.html" style="margin-bottom:10px"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+    <p>An independent, open-source port of the Milkymist One video synthesizer and its Flickernoise software, by the
+    Milkymist project (now <a style="display:inline" href="https://m-labs.hk/">M-Labs</a>), whose presets descend from Ryan Geiss's MilkDrop. GPL-3.0. Version 0.3.2.</p>
+    <p>"Milkymist" is a trademark of Sébastien Bourdeauducq. This project is not affiliated with or endorsed by M-Labs.</p>
+  </div>
+  <div><h4>Project</h4><a href="../how-it-works.html">How it works</a><a href="../history.html">History</a><a href="../credits.html">Credits</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">Source code</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/releases">Releases</a></div>
+  <div><h4>Docs</h4><a href="../docs/installation.html">Installation</a><a href="../docs/first-run.html">First run</a><a href="../docs/midi.html">MIDI</a><a href="../docs/writing-presets.html">Writing presets</a><a href="../docs/troubleshooting.html">Troubleshooting</a></div>
+  <div><h4>Original work</h4><a href="https://github.com/m-labs/flickernoise">Flickernoise</a><a href="https://github.com/m-labs/milkymist">Milkymist SoC</a><a href="https://m-labs.hk/misc/m1/">Milkymist One</a><a href="https://www.geisswerks.com/milkdrop/">MilkDrop</a></div>
+</div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

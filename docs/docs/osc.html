@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSC · milkymist-rs</title>
+<meta name="description" content="Control from Max, TouchOSC or any program, on this Mac or over the network.">
+<meta property="og:title" content="OSC · milkymist-rs">
+<meta property="og:description" content="Control from Max, TouchOSC or any program, on this Mac or over the network.">
+<meta property="og:image" content="../assets/img/gallery/geiss-tornado.jpg">
+<link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cousine:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<canvas id="viz" aria-hidden="true"></canvas><div class="bgstill" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+  <nav aria-label="Main"><ul><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">GitHub</a></li></ul></nav>
+  <a class="keyhint" href="#" data-open="menu-help">F1 keys</a>
+  <div class="hud" aria-live="off" title="The visual behind this page, as MilkDrop shows its preset name (press N for the next)"><b id="hud-preset"></b><span id="hud-fps"></span></div>
+</div></header>
+<div class="menu" id="menu-help" hidden role="dialog" aria-label="Keys">
+  <h4>Keys on this site</h4>
+  <table><tr><td><kbd>F1</kbd> or <kbd>?</kbd></td><td>this help</td></tr><tr><td><kbd>L</kbd></td><td>load a page (↑ ↓ Enter)</td></tr><tr><td><kbd>N</kbd></td><td>next background visual</td></tr><tr><td><kbd>Esc</kbd></td><td>close</td></tr></table>
+  <p class="foot">The same letters MilkDrop used: F1 help, L load.</p>
+</div>
+<div class="menu" id="menu-load" hidden role="dialog" aria-label="Load a page"><h4>Load page</h4><ol><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="../docs/installation.html">Installation</a></li><li><a href="../docs/first-run.html">First run</a></li><li><a href="../docs/interface.html">The control window</a></li><li><a href="../docs/presets.html">Presets</a></li><li><a href="../docs/sound.html">Sound input</a></li><li><a href="../docs/output.html">Output and picture</a></li><li><a href="../docs/camera.html">Camera and pictures</a></li><li><a href="../docs/midi.html">MIDI</a></li><li><a href="../docs/osc.html">OSC</a></li><li><a href="../docs/dmx.html">DMX over Art-Net</a></li><li><a href="../docs/writing-presets.html">Writing presets</a></li><li><a href="../docs/troubleshooting.html">Troubleshooting</a></li><li><a href="../docs/faq.html">Questions and answers</a></li><li><a href="../docs/controls.html">Controls reference</a></li><li><a href="../docs/changelog.html">Changelog</a></li></ol><p class="foot">↑ ↓ to choose, Enter to open, Esc to close</p></div>
+<main>
+<div class="wrap docs">
+<aside class="side" aria-label="Documentation"><h4>Documentation</h4><a href="index.html">Overview</a><h4>Getting started</h4><a href="installation.html">Installation</a><a href="first-run.html">First run</a><h4>User guide</h4><a href="interface.html">The control window</a><a href="presets.html">Presets</a><a href="sound.html">Sound input</a><a href="output.html">Output and picture</a><a href="camera.html">Camera and pictures</a><h4>Connecting</h4><a href="midi.html">MIDI</a><a href="osc.html" aria-current="page">OSC</a><a href="dmx.html">DMX over Art-Net</a><h4>Creating</h4><a href="writing-presets.html">Writing presets</a><h4>Help</h4><a href="troubleshooting.html">Troubleshooting</a><a href="faq.html">Questions and answers</a><h4>Reference</h4><a href="controls.html">Controls reference</a><a href="changelog.html">Changelog</a><h4>Developers</h4><a href="guide.html">Building and developing</a><a href="engine.html">How the engine works</a><a href="live.html">The live app</a><a href="validation.html">Validation</a><a href="notice.html">Notice and licences</a>
+
+<h4>Source</h4><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/blob/HEAD/docs/manual/osc.md">Edit on GitHub</a></aside>
+<article class="doc"><h1 id="osc">OSC</h1>
+<p>OSC (Open Sound Control) lets Max, TouchOSC, Pure Data, Processing or any other program control milkymist-rs over the network, from the same Mac or another computer or tablet. It reaches everything MIDI does.</p>
+<h2 id="turn-it-on">Turn it on</h2>
+<p><strong>Control</strong> tab → section <strong>1b · OSC</strong>: <strong>OSC input on</strong>, UDP port <strong>4444</strong> (the default, the same as the original).</p>
+<p>Send to:</p>
+<ul>
+<li>the <strong>same Mac</strong>: <code>127.0.0.1</code>, port 4444;</li>
+<li><strong>another device</strong>: this Mac's IP address (System Settings → Wi-Fi → Details), port 4444. The first time, macOS asks whether the app may accept incoming connections: click <strong>Allow</strong>.</li>
+</ul>
+<p>Every message that arrives appears in the Control tab's monitor, with what it changed.</p>
+<h2 id="addresses">Addresses</h2>
+<table>
+<thead>
+<tr>
+<th>Address</th>
+<th>Value</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/mm/&lt;control&gt;</code></td>
+<td>0.0–1.0; buttons fire above 0.5 or with no value</td>
+<td>An app-wide control, e.g. <code>/mm/zoom</code>, <code>/mm/next</code>, <code>/mm/blackout</code></td>
+</tr>
+<tr>
+<td><code>/param/&lt;name&gt;</code></td>
+<td>0.0–1.0 across the parameter's range</td>
+<td>A preset parameter, e.g. <code>/param/zoom</code>, <code>/param/wave_r</code></td>
+</tr>
+<tr>
+<td><code>/param/reset</code></td>
+<td>none</td>
+<td>All parameters back to the preset's values</td>
+</tr>
+<tr>
+<td><code>/preset/&lt;control&gt;</code></td>
+<td>0.0–1.0 (encoders: steps such as <code>1</code> or <code>-1</code>)</td>
+<td>A preset's own named control</td>
+</tr>
+<tr>
+<td><code>/patch</code></td>
+<td>int <em>n</em></td>
+<td>Plays Library entry <em>n</em> (0 = first)</td>
+</tr>
+<tr>
+<td><code>/osd</code></td>
+<td>text</td>
+<td>Shows the text on the output</td>
+</tr>
+<tr>
+<td><code>/variable</code></td>
+<td>int 1–4, float</td>
+<td>Sets <code>osc1</code>–<code>osc4</code>, for presets whose code reads them</td>
+</tr>
+<tr>
+<td><code>/midi</code></td>
+<td>a MIDI message</td>
+<td>Handled exactly like MIDI input</td>
+</tr>
+</tbody>
+</table>
+<p><code>/patch</code>, <code>/osd</code>, <code>/variable</code> and <code>/midi</code> are the original Flickernoise messages, so existing OSC setups for the Milkymist One keep working.</p>
+<p>All the control names are in <a href="controls.html">Controls reference</a>.</p>
+<h2 id="examples">Examples</h2>
+<p>From the command line with <code>oscsend</code> (part of liblo):</p>
+<pre><code class="language-bash">oscsend localhost 4444 /mm/next
+oscsend localhost 4444 /param/zoom f 0.7
+oscsend localhost 4444 /osd s &quot;Hello&quot;
+</code></pre>
+<p>In Max, a <code>[udpsend 127.0.0.1 4444]</code> object takes messages such as <code>/mm/zoom 0.5</code>. The repository's <code>tools/max/milkymist-test.maxpat</code> has every address on a slider.</p><nav class="pager" aria-label="Previous and next"><a href="midi.html"><small>Previous</small>MIDI</a><a href="dmx.html" style="text-align:right"><small>Next</small>DMX over Art-Net</a></nav></article>
+</div>
+</main>
+<footer><div class="wrap cols">
+  <div>
+    <a class="brand" href="../index.html" style="margin-bottom:10px"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+    <p>An independent, open-source port of the Milkymist One video synthesizer and its Flickernoise software, by the
+    Milkymist project (now <a style="display:inline" href="https://m-labs.hk/">M-Labs</a>), whose presets descend from Ryan Geiss's MilkDrop. GPL-3.0. Version 0.3.2.</p>
+    <p>"Milkymist" is a trademark of Sébastien Bourdeauducq. This project is not affiliated with or endorsed by M-Labs.</p>
+  </div>
+  <div><h4>Project</h4><a href="../how-it-works.html">How it works</a><a href="../history.html">History</a><a href="../credits.html">Credits</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">Source code</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/releases">Releases</a></div>
+  <div><h4>Docs</h4><a href="../docs/installation.html">Installation</a><a href="../docs/first-run.html">First run</a><a href="../docs/midi.html">MIDI</a><a href="../docs/writing-presets.html">Writing presets</a><a href="../docs/troubleshooting.html">Troubleshooting</a></div>
+  <div><h4>Original work</h4><a href="https://github.com/m-labs/flickernoise">Flickernoise</a><a href="https://github.com/m-labs/milkymist">Milkymist SoC</a><a href="https://m-labs.hk/misc/m1/">Milkymist One</a><a href="https://www.geisswerks.com/milkdrop/">MilkDrop</a></div>
+</div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

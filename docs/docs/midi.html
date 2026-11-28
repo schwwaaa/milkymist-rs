@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIDI · milkymist-rs</title>
+<meta name="description" content="Controllers, mapping with Learn, preset parameters on channel 16, MIDI from other apps.">
+<meta property="og:title" content="MIDI · milkymist-rs">
+<meta property="og:description" content="Controllers, mapping with Learn, preset parameters on channel 16, MIDI from other apps.">
+<meta property="og:image" content="../assets/img/gallery/geiss-tornado.jpg">
+<link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cousine:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<canvas id="viz" aria-hidden="true"></canvas><div class="bgstill" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+  <nav aria-label="Main"><ul><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">GitHub</a></li></ul></nav>
+  <a class="keyhint" href="#" data-open="menu-help">F1 keys</a>
+  <div class="hud" aria-live="off" title="The visual behind this page, as MilkDrop shows its preset name (press N for the next)"><b id="hud-preset"></b><span id="hud-fps"></span></div>
+</div></header>
+<div class="menu" id="menu-help" hidden role="dialog" aria-label="Keys">
+  <h4>Keys on this site</h4>
+  <table><tr><td><kbd>F1</kbd> or <kbd>?</kbd></td><td>this help</td></tr><tr><td><kbd>L</kbd></td><td>load a page (↑ ↓ Enter)</td></tr><tr><td><kbd>N</kbd></td><td>next background visual</td></tr><tr><td><kbd>Esc</kbd></td><td>close</td></tr></table>
+  <p class="foot">The same letters MilkDrop used: F1 help, L load.</p>
+</div>
+<div class="menu" id="menu-load" hidden role="dialog" aria-label="Load a page"><h4>Load page</h4><ol><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="../docs/installation.html">Installation</a></li><li><a href="../docs/first-run.html">First run</a></li><li><a href="../docs/interface.html">The control window</a></li><li><a href="../docs/presets.html">Presets</a></li><li><a href="../docs/sound.html">Sound input</a></li><li><a href="../docs/output.html">Output and picture</a></li><li><a href="../docs/camera.html">Camera and pictures</a></li><li><a href="../docs/midi.html">MIDI</a></li><li><a href="../docs/osc.html">OSC</a></li><li><a href="../docs/dmx.html">DMX over Art-Net</a></li><li><a href="../docs/writing-presets.html">Writing presets</a></li><li><a href="../docs/troubleshooting.html">Troubleshooting</a></li><li><a href="../docs/faq.html">Questions and answers</a></li><li><a href="../docs/controls.html">Controls reference</a></li><li><a href="../docs/changelog.html">Changelog</a></li></ol><p class="foot">↑ ↓ to choose, Enter to open, Esc to close</p></div>
+<main>
+<div class="wrap docs">
+<aside class="side" aria-label="Documentation"><h4>Documentation</h4><a href="index.html">Overview</a><h4>Getting started</h4><a href="installation.html">Installation</a><a href="first-run.html">First run</a><h4>User guide</h4><a href="interface.html">The control window</a><a href="presets.html">Presets</a><a href="sound.html">Sound input</a><a href="output.html">Output and picture</a><a href="camera.html">Camera and pictures</a><h4>Connecting</h4><a href="midi.html" aria-current="page">MIDI</a><a href="osc.html">OSC</a><a href="dmx.html">DMX over Art-Net</a><h4>Creating</h4><a href="writing-presets.html">Writing presets</a><h4>Help</h4><a href="troubleshooting.html">Troubleshooting</a><a href="faq.html">Questions and answers</a><h4>Reference</h4><a href="controls.html">Controls reference</a><a href="changelog.html">Changelog</a><h4>Developers</h4><a href="guide.html">Building and developing</a><a href="engine.html">How the engine works</a><a href="live.html">The live app</a><a href="validation.html">Validation</a><a href="notice.html">Notice and licences</a>
+
+<h4>Source</h4><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/blob/HEAD/docs/manual/midi.md">Edit on GitHub</a></aside>
+<article class="doc"><h1 id="midi">MIDI</h1>
+<p>Every preset can be played from a MIDI controller: knobs, faders, buttons, pads. There are four ways in, and you can use all of them at once.</p>
+<table>
+<thead>
+<tr>
+<th>Way in</th>
+<th>What it controls</th>
+<th>Where it arrives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>App-wide controls</strong></td>
+<td>22 controls that work on every preset: zoom, rotation, move, trails, waveform, camera mix, echo; previous, next, blackout, title; auto-switch, feedback size, gain and more</td>
+<td>CC 70–91 on <strong>any channel</strong> by default; change any of them</td>
+</tr>
+<tr>
+<td><strong>Preset parameters</strong></td>
+<td>All 74 built-in values of whichever preset is playing: zoom, decay, wave colour and shape, borders, warp, q1–q8…</td>
+<td><strong>Channel 16</strong>, CC <em>n</em> = parameter <em>n</em>, the same numbers on every preset</td>
+</tr>
+<tr>
+<td><strong>A preset's own controls</strong></td>
+<td>Named controls declared by a few presets, for the controller they were written for</td>
+<td>The CCs the preset declares</td>
+</tr>
+<tr>
+<td><strong>Preset selection</strong></td>
+<td>Which preset plays</td>
+<td><strong>Program Change</strong> <em>n</em> plays Library entry <em>n</em> (0 = first)</td>
+</tr>
+</tbody>
+</table>
+<p>The full list of numbers is in <a href="controls.html">Controls reference</a>.</p>
+<h2 id="connect-a-controller">Connect a controller</h2>
+<ol>
+<li>Plug it in by USB.</li>
+<li>Open the <strong>Control</strong> tab. In section <strong>1a · MIDI devices</strong>, check that <strong>MIDI input on</strong> is ticked, and click <strong>Rescan devices</strong>.</li>
+<li>Your controller appears with <strong>connected</strong>. With <strong>Listen to all devices</strong> ticked, every connected device is used; untick it to choose.</li>
+<li>Move a knob. Section <strong>2 · Monitor</strong> shows the message, for example <code>ch 1 · CC 7 = 90</code>, and in <strong>Went to</strong> what it changed. If nothing changed, it says why.</li>
+</ol>
+<h2 id="map-a-knob-to-an-app-wide-control">Map a knob to an app-wide control</h2>
+<p>In section <strong>3 · Controls</strong>:</p>
+<ol>
+<li>Find the control, for example <strong>Zoom</strong>.</li>
+<li>Click <strong>Learn</strong>, then move the knob. The CC (and channel) fill in.</li>
+</ol>
+<p>Or type the CC number directly. <strong>Reset CCs to defaults</strong> puts all of them back to CC 70–91.</p>
+<p>The defaults, for controllers that can be set up in advance:</p>
+<table>
+<thead>
+<tr>
+<th>CC</th>
+<th>Control</th>
+<th>CC</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>70</td>
+<td>Zoom</td>
+<td>81</td>
+<td>Show title</td>
+</tr>
+<tr>
+<td>71</td>
+<td>Rotation</td>
+<td>82</td>
+<td>Auto-switch on/off</td>
+</tr>
+<tr>
+<td>72</td>
+<td>Move X</td>
+<td>83</td>
+<td>Auto-switch interval</td>
+</tr>
+<tr>
+<td>73</td>
+<td>Move Y</td>
+<td>84</td>
+<td>Random order</td>
+</tr>
+<tr>
+<td>74</td>
+<td>Trails</td>
+<td>85</td>
+<td>Titles on change</td>
+</tr>
+<tr>
+<td>75</td>
+<td>Waveform brightness</td>
+<td>86</td>
+<td>HD softening</td>
+</tr>
+<tr>
+<td>76</td>
+<td>Camera mix</td>
+<td>87</td>
+<td>A/B compare</td>
+</tr>
+<tr>
+<td>77</td>
+<td>Echo</td>
+<td>88</td>
+<td>Aspect</td>
+</tr>
+<tr>
+<td>78</td>
+<td>Previous preset</td>
+<td>89</td>
+<td>Feedback size</td>
+</tr>
+<tr>
+<td>79</td>
+<td>Next preset</td>
+<td>90</td>
+<td>Audio gain</td>
+</tr>
+<tr>
+<td>80</td>
+<td>Blackout</td>
+<td>91</td>
+<td>Reset preset parameters</td>
+</tr>
+</tbody>
+</table>
+<p>Picture controls are neutral until you first move them: at the centre the preset looks as written.</p>
+<h2 id="play-a-presets-parameters-directly">Play a preset's parameters directly</h2>
+<p>Set your controller (or one of its pages) to send on <strong>channel 16</strong>. Then CC 1 is <code>sx</code>, CC 5 is <code>rot</code>, CC 8 is <code>zoom</code>, CC 9 is <code>decay</code>, and so on: the same numbers on every preset. Section <strong>4</strong> of the Control tab lists the playing preset's parameters with their numbers, what each does, and a slider to try it. Tick <strong>Only parameters this preset sets or computes</strong> to see the ones that matter for it.</p>
+<p>Each parameter works one of two ways, shown in the <strong>In the preset</strong> column:</p>
+<ul>
+<li><strong>Starting value</strong>: the preset moves the value relative to itself, so the knob shifts where it starts and the animation continues on top.</li>
+<li><strong>Overrides</strong>: the preset computes the value outright, so the knob replaces it.</li>
+</ul>
+<p>Moved parameters go back to the preset's own values on preset change, or with <strong>Reset to the preset's values</strong>.</p>
+<p>The channel can be changed in section 1a: <strong>Preset parameters on MIDI channel</strong>.</p>
+<h2 id="midi-from-max-ableton-live-or-another-app">MIDI from Max, Ableton Live or another app</h2>
+<p>Use the Mac's built-in virtual MIDI cable:</p>
+<ol>
+<li>Open <strong>Audio MIDI Setup</strong> (Applications → Utilities).</li>
+<li><strong>Window → Show MIDI Studio</strong>, double-click <strong>IAC Driver</strong>, tick <strong>Device is online</strong>, click <strong>Apply</strong>.</li>
+<li>In milkymist-rs, Control tab → <strong>Rescan devices</strong>: <strong>IAC Driver Bus 1 · connected</strong> appears.</li>
+<li>In the other app, send MIDI to <strong>IAC Driver Bus 1</strong>.</li>
+</ol>
+<p>The repository includes a ready-made Max patch with a slider for every control: <code>tools/max/milkymist-test.maxpat</code>.</p>
+<h2 id="values">Values</h2>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>MIDI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Faders and knobs</td>
+<td>CC value 0–127, across the range</td>
+</tr>
+<tr>
+<td>Buttons</td>
+<td>Pressed = value above 63</td>
+</tr>
+<tr>
+<td>Endless encoders (preset controls of type <em>differential</em>)</td>
+<td>1–63 turns up, 65–127 turns down</td>
+</tr>
+</tbody>
+</table><nav class="pager" aria-label="Previous and next"><a href="camera.html"><small>Previous</small>Camera and pictures</a><a href="osc.html" style="text-align:right"><small>Next</small>OSC</a></nav></article>
+</div>
+</main>
+<footer><div class="wrap cols">
+  <div>
+    <a class="brand" href="../index.html" style="margin-bottom:10px"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+    <p>An independent, open-source port of the Milkymist One video synthesizer and its Flickernoise software, by the
+    Milkymist project (now <a style="display:inline" href="https://m-labs.hk/">M-Labs</a>), whose presets descend from Ryan Geiss's MilkDrop. GPL-3.0. Version 0.3.2.</p>
+    <p>"Milkymist" is a trademark of Sébastien Bourdeauducq. This project is not affiliated with or endorsed by M-Labs.</p>
+  </div>
+  <div><h4>Project</h4><a href="../how-it-works.html">How it works</a><a href="../history.html">History</a><a href="../credits.html">Credits</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">Source code</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/releases">Releases</a></div>
+  <div><h4>Docs</h4><a href="../docs/installation.html">Installation</a><a href="../docs/first-run.html">First run</a><a href="../docs/midi.html">MIDI</a><a href="../docs/writing-presets.html">Writing presets</a><a href="../docs/troubleshooting.html">Troubleshooting</a></div>
+  <div><h4>Original work</h4><a href="https://github.com/m-labs/flickernoise">Flickernoise</a><a href="https://github.com/m-labs/milkymist">Milkymist SoC</a><a href="https://m-labs.hk/misc/m1/">Milkymist One</a><a href="https://www.geisswerks.com/milkdrop/">MilkDrop</a></div>
+</div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

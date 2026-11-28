@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History · milkymist-rs</title>
+<meta name="description" content="From MilkDrop to the Milkymist One to milkymist-rs: the history of the open-source video synthesizer this project continues.">
+<meta property="og:title" content="History · milkymist-rs">
+<meta property="og:description" content="From MilkDrop to the Milkymist One to milkymist-rs: the history of the open-source video synthesizer this project continues.">
+<meta property="og:image" content="assets/img/gallery/geiss-tornado.jpg">
+<link rel="icon" href="assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cousine:wght@400;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<canvas id="viz" aria-hidden="true"></canvas><div class="bgstill" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+  <nav aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="history.html" aria-current="page">History</a></li><li><a href="docs/index.html">Docs</a></li><li><a href="credits.html">Credits</a></li><li><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">GitHub</a></li></ul></nav>
+  <a class="keyhint" href="#" data-open="menu-help">F1 keys</a>
+  <div class="hud" aria-live="off" title="The visual behind this page, as MilkDrop shows its preset name (press N for the next)"><b id="hud-preset"></b><span id="hud-fps"></span></div>
+</div></header>
+<div class="menu" id="menu-help" hidden role="dialog" aria-label="Keys">
+  <h4>Keys on this site</h4>
+  <table><tr><td><kbd>F1</kbd> or <kbd>?</kbd></td><td>this help</td></tr><tr><td><kbd>L</kbd></td><td>load a page (↑ ↓ Enter)</td></tr><tr><td><kbd>N</kbd></td><td>next background visual</td></tr><tr><td><kbd>Esc</kbd></td><td>close</td></tr></table>
+  <p class="foot">The same letters MilkDrop used: F1 help, L load.</p>
+</div>
+<div class="menu" id="menu-load" hidden role="dialog" aria-label="Load a page"><h4>Load page</h4><ol><li><a href="index.html">Home</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="history.html" aria-current="page">History</a></li><li><a href="docs/index.html">Docs</a></li><li><a href="credits.html">Credits</a></li><li><a href="docs/installation.html">Installation</a></li><li><a href="docs/first-run.html">First run</a></li><li><a href="docs/interface.html">The control window</a></li><li><a href="docs/presets.html">Presets</a></li><li><a href="docs/sound.html">Sound input</a></li><li><a href="docs/output.html">Output and picture</a></li><li><a href="docs/camera.html">Camera and pictures</a></li><li><a href="docs/midi.html">MIDI</a></li><li><a href="docs/osc.html">OSC</a></li><li><a href="docs/dmx.html">DMX over Art-Net</a></li><li><a href="docs/writing-presets.html">Writing presets</a></li><li><a href="docs/troubleshooting.html">Troubleshooting</a></li><li><a href="docs/faq.html">Questions and answers</a></li><li><a href="docs/controls.html">Controls reference</a></li><li><a href="docs/changelog.html">Changelog</a></li></ol><p class="foot">↑ ↓ to choose, Enter to open, Esc to close</p></div>
+<main>
+<section class="band">
+  <div class="wrap">
+    <h1>Where this comes from</h1>
+    <p class="lead">milkymist-rs continues a line of open work that started with a Winamp plug-in, became a piece of open-source hardware, and now runs on modern GPUs. This page tells that story and links to the sources.</p>
+    <div class="timeline" aria-label="Timeline from 1998 to 2026 at true scale">
+      <div class="tl-axis" style="background:linear-gradient(90deg,#2b1f4d 0%,#2b1f4d 32.8%,#4a1f36 32.8%,#4a1f36 53%,#16141f 53%,#16141f 96%,#123845 96%)">
+        <span style="left:0%" title="1998: Geiss plug-in"></span>
+        <span style="left:13.3%" title="2001: MilkDrop"></span>
+        <span style="left:25.3%" title="2005: MilkDrop source code released"></span>
+        <span class="big" style="left:32.8%" title="2007: Milkymist founded"></span>
+        <span style="left:41.2%" title="2009: prototype at 26C3"></span>
+        <span style="left:44.8%" title="2010: developer kit"></span>
+        <span class="big" style="left:47.4%" title="2011: Milkymist One launched"></span>
+        <span style="left:53.1%" title="2013: renamed M-Labs"></span>
+        <span class="now" style="left:99.4%" title="2026: milkymist-rs"></span>
+      </div>
+      <div class="tl-years"><i style="left:6.9%">2000</i><i style="left:24.1%">2005</i><i style="left:41.4%">2010</i><i style="left:58.6%">2015</i><i style="left:75.9%">2020</i><i style="left:93.1%">2025</i></div>
+      <div class="tl-eras"><span><b style="background:#2b1f4d"></b>MilkDrop on PCs</span><span><b style="background:#4a1f36"></b>Milkymist project</span><span><b style="background:#16141f;border:1px solid #2a2838"></b>Hardware discontinued; source code remains</span><span><b style="background:#123845"></b>milkymist-rs</span></div>
+    </div>
+
+    <ol class="events">
+      <li><time>1998</time><div><h3>The Geiss plug-in</h3><p>Ryan Geiss releases a music visualizer for Winamp. It draws everything on the CPU with hand-tuned assembly code.</p><p class="src">Source: <a href="https://en.wikipedia.org/wiki/MilkDrop">Wikipedia, MilkDrop</a></p></div></li>
+      <li><time>Nov 2001</time><div><h3>MilkDrop</h3><p>Geiss's successor, MilkDrop, is built around the graphics card. Its presets are short programs, with per-frame and per-vertex equations driving a feedback loop. They become the visual language Milkymist later adopts. Twelve versions follow by mid-2003.</p><p class="src">Source: <a href="https://en.wikipedia.org/wiki/MilkDrop">Wikipedia, MilkDrop</a> · <a href="https://www.geisswerks.com/milkdrop/">geisswerks.com</a></p></div></li>
+      <li><time>May 2005</time><div><h3>MilkDrop's code is opened</h3><p>The source code of MilkDrop 1.04 is released under the BSD licence. Others can now study and reimplement it, including projectM and, later, Milkymist.</p><p class="src">Source: <a href="https://en.wikipedia.org/wiki/MilkDrop">Wikipedia, MilkDrop</a></p></div></li>
+      <li class="key"><time>Summer 2007</time><div><h3>Milkymist begins</h3><p>Sébastien Bourdeauducq, then a student at Supélec, starts an open-source project to design a system-on-chip that can run MilkDrop. The name evokes "a parallel MilkDrop", because digital hardware is inherently parallel. The work means designing or integrating a 32-bit processor, memory controller, interfaces and graphics acceleration.</p><p class="src">Source: <a href="https://git.m-labs.hk/M-Labs/web2019/blame/branch/master/content/about-us/company.md">M-Labs, company history</a></p></div></li>
+      <li><time>Dec 2009</time><div><h3>"Eye candy on a chip"</h3><p>At the 26th Chaos Communication Congress in Berlin, Bourdeauducq shows a prototype of his visual synthesizer and describes how it handles speed and memory cheaply. He is already building his own board, with audio and video input, Ethernet and USB.</p><p class="src">Source: <a href="https://www.linux-magazine.com/Online/News/26C3-Milkymist-Visual-Synthesizer-Soon-with-Ethernet-and-USB">Linux Magazine</a></p></div></li>
+      <li><time>Dec 2010</time><div><h3>The developer kit</h3><p>An early developer version of the Milkymist One goes on sale for 380 euros, after Make magazine had included the board in its open-source hardware gift guide for 2010.</p><p class="src">Source: <a href="https://en.wikipedia.org/wiki/M-Labs">Wikipedia, M-Labs</a></p></div></li>
+      <li class="key"><time>Sep 2011</time><div><h3>The Milkymist One</h3><p>The finished Milkymist One launches at 499 US dollars, made with the open hardware company Sharism at Work and developers from the Qi Hardware community. It runs Flickernoise, a VJ application whose patches are written in the Flickernoise patch language (FNP). It starts making sound-reactive visuals as soon as it's switched on, and accepts a camera, MIDI, DMX512, OSC, a USB keyboard and mouse, and an infrared remote. Later firmware releases add image-sequence animations and a new patch compiler with a cleaner syntax.</p><p class="src">Sources: <a href="https://makezine.com/article/maker-news/milkymist-one-an-open-source-vj-console-goes-on-sale">Make</a> · <a href="https://xinchejian.com/2011/12/milkymist-one-video-synthesizer/">XinCheJian</a> · <a href="https://en.wikipedia.org/wiki/M-Labs">Wikipedia, M-Labs</a> · <a href="https://www.mail-archive.com/devel@lists.milkymist.org/msg02653.html">Milkymist developer list</a></p></div></li>
+      <li><time>2013</time><div><h3>Milkymist becomes M-Labs</h3><p>Parts of the Milkymist system-on-chip find other uses: software-defined radio on the International Space Station, and a time-to-digital converter core for CERN. Work also grows into the Migen logic design system. To reflect this, the project renames itself M-Labs and incorporates in Hong Kong. The Milkymist One is eventually no longer sold, and the Milkymist SoC is phased out in favour of the newer MiSoC. The design files remain open.</p><p class="src">Sources: <a href="https://git.m-labs.hk/M-Labs/web-legacy/raw/commit/b477728781e94fbccf5f0f4096e3ea7c10f529cd/about.html">M-Labs, about (archived)</a> · <a href="https://m-labs.hk/misc/m1/">M-Labs, Milkymist One</a></p></div></li>
+      <li class="now"><time>2026</time><div><h3>milkymist-rs</h3><p>The Milkymist One's software and gateware are translated to Rust and GPU compute shaders. The original arithmetic is kept bit for bit as a reference, and the presets now run at up to 8K feedback resolution and 60 fps on a modern Mac. The source code is published under the same GPL-3.0 licence as the original.</p><p class="src"><a href="how-it-works.html">How it was ported</a></p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap split">
+    <div>
+      <h2>The original machine</h2>
+      <p>The Milkymist One was a small stand-alone box: no computer needed. Inside, a Xilinx Spartan-6 FPGA held the whole Milkymist system-on-chip. That included an open-source LatticeMico32 processor running Flickernoise, a floating-point unit for the preset equations, and a texture-mapping unit that warped the picture.</p>
+      <p>Everything was open: the software and the chip design under the GPL, the board design, the documentation. That openness is what makes a faithful port possible today. The exact arithmetic of the texture unit and the floating-point unit can be read in the Verilog source.</p>
+      <p class="src">Sources: <a href="https://en.wikipedia.org/wiki/M-Labs">Wikipedia, M-Labs</a> · <a href="https://xinchejian.com/2011/12/milkymist-one-video-synthesizer/">XinCheJian</a> · <a href="https://cdm.link/2012/02/milkymist-is-digital-visual-synthesizer-and-processor-built-on-sophisticated-open-source-hardware/">Create Digital Motion</a></p>
+    </div>
+    <div class="panel">
+      <h3>Milkymist One, 2011</h3>
+      <table>
+        <tbody>
+          <tr><th scope="row">Chip</th><td>Xilinx Spartan-6 FPGA (XC6SLX45) running the Milkymist SoC</td></tr>
+          <tr><th scope="row">Processor</th><td>LatticeMico32, open source</td></tr>
+          <tr><th scope="row">Memory</th><td>128 MB DDR SDRAM, 32 MB NOR flash, memory card</td></tr>
+          <tr><th scope="row">Video out</th><td>VGA, up to 1280 × 1024</td></tr>
+          <tr><th scope="row">Video in</th><td>Composite, S-Video, component (camera)</td></tr>
+          <tr><th scope="row">Sound in</th><td>Line in and built-in microphone</td></tr>
+          <tr><th scope="row">Control</th><td>MIDI, DMX512 in and out, OSC over Ethernet, USB keyboard and mouse, infrared remote</td></tr>
+          <tr><th scope="row">Frame rate</th><td>24 frames per second, clocked by the audio</td></tr>
+          <tr><th scope="row">Price</th><td>499 US dollars (2011)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>What carries over, and what's new</h2>
+    <div class="scroll" style="margin-top:16px">
+      <table>
+        <thead><tr><th>Milkymist One (2011)</th><th>milkymist-rs</th></tr></thead>
+        <tbody>
+          <tr><td>Flickernoise patches (.fnp)</td><td>The same files, all 123 shipped presets, unchanged</td></tr>
+          <tr><td>FPGA texture unit and floating-point unit</td><td>Reproduced bit for bit in Exact mode; CPU reference and GPU shaders</td></tr>
+          <tr><td>512 × 512 feedback, RGB565</td><td>512² up to 8192²; 10-bit colour in Smooth mode</td></tr>
+          <tr><td>24 frames per second</td><td>24 (Exact) or your display's rate (Smooth, 60 fps by default)</td></tr>
+          <tr><td>VGA out, up to 1280 × 1024</td><td>Any display or projector, fullscreen</td></tr>
+          <tr><td>Analog camera input</td><td>Mac camera, still images or frame folders</td></tr>
+          <tr><td>MIDI, OSC, DMX512</td><td>MIDI, OSC (same messages), DMX over Art-Net</td></tr>
+          <tr><td>Patch editor on the device</td><td>Live code editor with instant apply</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h2 style="margin-top:56px">Watch and read more</h2>
+    <div class="grid3" style="margin-top:16px">
+      <a href="https://media.ccc.de/v/cccamp11-4412-latest_developments_around_the_milkymist_system_on_chip-en" style="text-decoration:none;color:inherit"><div class="panel"><h3>Talk: latest developments around the Milkymist SoC</h3><p class="dim">Sébastien Bourdeauducq at Chaos Communication Camp 2011 (media.ccc.de)</p></div></a>
+      <a href="https://m-labs.hk/misc/m1/" style="text-decoration:none;color:inherit"><div class="panel"><h3>M-Labs: Milkymist One</h3><p class="dim">The official page, with specifications, press coverage and thanks</p></div></a>
+      <a href="https://github.com/m-labs/flickernoise" style="text-decoration:none;color:inherit"><div class="panel"><h3>Flickernoise source code</h3><p class="dim">The original application, GPL-3.0, on GitHub</p></div></a>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer><div class="wrap cols">
+  <div>
+    <a class="brand" href="index.html" style="margin-bottom:10px"><img src="assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+    <p>An independent, open-source port of the Milkymist One video synthesizer and its Flickernoise software, by the
+    Milkymist project (now <a style="display:inline" href="https://m-labs.hk/">M-Labs</a>), whose presets descend from Ryan Geiss's MilkDrop. GPL-3.0. Version 0.3.2.</p>
+    <p>"Milkymist" is a trademark of Sébastien Bourdeauducq. This project is not affiliated with or endorsed by M-Labs.</p>
+  </div>
+  <div><h4>Project</h4><a href="how-it-works.html">How it works</a><a href="history.html">History</a><a href="credits.html">Credits</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">Source code</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/releases">Releases</a></div>
+  <div><h4>Docs</h4><a href="docs/installation.html">Installation</a><a href="docs/first-run.html">First run</a><a href="docs/midi.html">MIDI</a><a href="docs/writing-presets.html">Writing presets</a><a href="docs/troubleshooting.html">Troubleshooting</a></div>
+  <div><h4>Original work</h4><a href="https://github.com/m-labs/flickernoise">Flickernoise</a><a href="https://github.com/m-labs/milkymist">Milkymist SoC</a><a href="https://m-labs.hk/misc/m1/">Milkymist One</a><a href="https://www.geisswerks.com/milkdrop/">MilkDrop</a></div>
+</div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

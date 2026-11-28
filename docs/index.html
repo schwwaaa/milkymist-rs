@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>milkymist-rs</title>
+<meta name="description" content="The Milkymist One video synthesizer, rebuilt in Rust for modern GPUs: every original Flickernoise preset, the original arithmetic, at 4K and 60 fps.">
+<meta property="og:title" content="milkymist-rs">
+<meta property="og:description" content="The Milkymist One video synthesizer, rebuilt in Rust for modern GPUs: every original Flickernoise preset, the original arithmetic, at 4K and 60 fps.">
+<meta property="og:image" content="assets/img/gallery/geiss-tornado.jpg">
+<link rel="icon" href="assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cousine:wght@400;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<canvas id="viz" aria-hidden="true"></canvas><div class="bgstill" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+  <nav aria-label="Main"><ul><li><a href="index.html" aria-current="page">Home</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="history.html">History</a></li><li><a href="docs/index.html">Docs</a></li><li><a href="credits.html">Credits</a></li><li><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">GitHub</a></li></ul></nav>
+  <a class="keyhint" href="#" data-open="menu-help">F1 keys</a>
+  <div class="hud" aria-live="off" title="The visual behind this page, as MilkDrop shows its preset name (press N for the next)"><b id="hud-preset"></b><span id="hud-fps"></span></div>
+</div></header>
+<div class="menu" id="menu-help" hidden role="dialog" aria-label="Keys">
+  <h4>Keys on this site</h4>
+  <table><tr><td><kbd>F1</kbd> or <kbd>?</kbd></td><td>this help</td></tr><tr><td><kbd>L</kbd></td><td>load a page (↑ ↓ Enter)</td></tr><tr><td><kbd>N</kbd></td><td>next background visual</td></tr><tr><td><kbd>Esc</kbd></td><td>close</td></tr></table>
+  <p class="foot">The same letters MilkDrop used: F1 help, L load.</p>
+</div>
+<div class="menu" id="menu-load" hidden role="dialog" aria-label="Load a page"><h4>Load page</h4><ol><li><a href="index.html" aria-current="page">Home</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="history.html">History</a></li><li><a href="docs/index.html">Docs</a></li><li><a href="credits.html">Credits</a></li><li><a href="docs/installation.html">Installation</a></li><li><a href="docs/first-run.html">First run</a></li><li><a href="docs/interface.html">The control window</a></li><li><a href="docs/presets.html">Presets</a></li><li><a href="docs/sound.html">Sound input</a></li><li><a href="docs/output.html">Output and picture</a></li><li><a href="docs/camera.html">Camera and pictures</a></li><li><a href="docs/midi.html">MIDI</a></li><li><a href="docs/osc.html">OSC</a></li><li><a href="docs/dmx.html">DMX over Art-Net</a></li><li><a href="docs/writing-presets.html">Writing presets</a></li><li><a href="docs/troubleshooting.html">Troubleshooting</a></li><li><a href="docs/faq.html">Questions and answers</a></li><li><a href="docs/controls.html">Controls reference</a></li><li><a href="docs/changelog.html">Changelog</a></li></ol><p class="foot">↑ ↓ to choose, Enter to open, Esc to close</p></div>
+<main>
+<section class="hero band clear">
+  <div class="wrap">
+    <h1>The Milkymist One video synthesizer, reborn for modern GPUs</h1>
+    <div class="plate">
+      <p class="lead">milkymist-rs plays the original Flickernoise presets, the Milkymist One's descendants of MilkDrop, on your Mac. Exact mode reproduces the 2011 hardware bit for bit. Smooth mode plays the same presets fluidly at 60 fps and 4K. Free and open source, under the GPL.</p>
+      <div class="actions">
+        <a class="btn primary" href="docs/installation.html">Download and install</a>
+        <a class="btn" href="docs/index.html">Documentation</a>
+        <a class="btn" href="https://github.com/YOUR-ACCOUNT/milkymist-rs">Source on GitHub</a>
+      </div>
+      <p class="small dim" style="margin:16px 0 0">The visuals behind this page are a tiny MilkDrop-style feedback loop running in your browser. Press <kbd>N</kbd> for the next one, <kbd>F1</kbd> for keys.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap" data-gallery>
+    <div class="gal-head">
+      <div>
+        <h2>123 presets, exactly as they were written</h2>
+        <p class="dim" style="margin:0">Real output of milkymist-rs. Each preset is a short program from the Flickernoise library, most of them adapted from MilkDrop.</p>
+      </div>
+      <div class="gal-nav"><button type="button" data-prev aria-label="Previous pictures">←</button><button type="button" data-next aria-label="Next pictures">→</button></div>
+    </div>
+    <div class="gallery" tabindex="0" aria-label="Preset gallery">
+      <figure><img src="assets/img/gallery/geiss-tornado.jpg" alt="Geiss – Tornado: green and white wireframe trails" loading="lazy"><figcaption>Geiss – Tornado</figcaption></figure>
+      <figure><img src="assets/img/gallery/aderrasi-airs.jpg" alt="Aderrasi – Airs: a green and rose vortex" loading="lazy"><figcaption>Aderrasi – Airs</figcaption></figure>
+      <figure><img src="assets/img/gallery/rovastar-balk-acid.jpg" alt="Rovastar & Idiot24-7 – Balk Acid: a woven grey flower pattern" loading="lazy"><figcaption>Rovastar &amp; Idiot24-7 – Balk Acid</figcaption></figure>
+      <figure><img src="assets/img/gallery/lekernel-vibrant-plasma.jpg" alt="Lekernel – Vibrant Plasma Streams: blue streaks fanning out" loading="lazy"><figcaption>Lekernel – Vibrant Plasma Streams</figcaption></figure>
+      <figure><img src="assets/img/gallery/rovastar-hallucinogenic-pyramids.jpg" alt="Rovastar – Hallucinogenic Pyramids: violet and red lines converging" loading="lazy"><figcaption>Rovastar – Hallucinogenic Pyramids</figcaption></figure>
+      <figure><img src="assets/img/gallery/aderrasi-bow-to-gravity.jpg" alt="Aderrasi – Bow to Gravity: a green tunnel of lines" loading="lazy"><figcaption>Aderrasi – Bow to Gravity</figcaption></figure>
+      <figure><img src="assets/img/gallery/geiss-eggs.jpg" alt="Geiss – Eggs: a green wire egg shape" loading="lazy"><figcaption>Geiss – Eggs</figcaption></figure>
+      <figure><img src="assets/img/gallery/telek-slow-shift-matrix.jpg" alt="Telek – Slow Shift Matrix: a grey grid falling into the distance" loading="lazy"><figcaption>Telek – Slow Shift Matrix</figcaption></figure>
+      <figure><img src="assets/img/gallery/illusion-frozen-eye.jpg" alt="Illusion & Unchained – Frozen Eye: a faint ring of sparks" loading="lazy"><figcaption>Illusion &amp; Unchained – Frozen Eye 1</figcaption></figure>
+      <figure><img src="assets/img/gallery/fvese-the-tunnel.jpg" alt="Fvese – The Tunnel: a dark tunnel with a thin waveform" loading="lazy"><figcaption>Fvese – The Tunnel</figcaption></figure>
+    </div>
+    <p class="small dim" style="margin-top:12px">Rendered with <code>mmrender</code> at 1024² feedback, Exact mode, built-in test sound.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap split">
+    <div>
+      <h2>An instrument, not a screensaver</h2>
+      <p>The Milkymist One was a box you plugged a camera, a sound source and a projector into. Turn it on and the room fills with visuals that move with the music. You steer them with MIDI controllers, OSC from Max or TouchOSC, and DMX from the lighting desk.</p>
+      <p>milkymist-rs keeps that way of working. The control window holds the preset library, a live code editor, an inspector that shows every value as it changes, and a monitor for every MIDI and OSC message. The output window goes fullscreen on the projector.</p>
+      <div class="figs">
+        <div><strong>123</strong><span>original presets, unchanged</span></div>
+        <div><strong>22 + 74</strong><span>app-wide and per-preset controls on MIDI and OSC</span></div>
+        <div><strong>8192²</strong><span>largest feedback size (original: 512²)</span></div>
+      </div>
+    </div>
+    <img class="shot" src="assets/img/app-lib.jpg" alt="The control window: the preset library with Geiss – Tornado playing, audio meters and performance controls on the left" loading="lazy">
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Two ways to play the same preset</h2>
+    <p class="lead">Every preset describes its motion per frame, at the 24 frames per second the hardware ran. You choose how faithful to be.</p>
+    <div class="grid2" style="margin-top:24px">
+      <div class="panel">
+        <h3><span class="tag">Exact</span>The original, bit for bit</h3>
+        <p>24 frames per second, clocked by the audio as on the hardware, with 16-bit RGB565 colour. The texture unit, the floating-point unit and the line drawing follow the Milkymist SoC's arithmetic exactly. Use it as the reference, or for the authentic crunchy look.</p>
+      </div>
+      <div class="panel">
+        <h3><span class="tag rose">Smooth</span>60 fps, 10-bit colour, 4K</h3>
+        <p>The preset still runs exactly as designed, 24 times a second. Every frame your display shows in between is drawn from the last original frame toward the next one, so motion is fluid and nothing drifts. 10-bit colour removes banding at 4K.</p>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <div class="fig" id="modes" role="img" aria-label="Timeline: original frames every 1/24 second; in Exact mode the screen shows only those; in Smooth mode it shows 60 frames a second, each part of the way between two original frames."></div>
+      <p class="small dim" style="margin:8px 0 0">One fifth of a second. Rose marks are the preset's own frames; violet marks are what Smooth adds between them, each moved part of the way toward the next frame. <a href="how-it-works.html#smooth">How smooth mode works</a></p>
+    </div>
+    <div class="split rev" style="margin-top:40px">
+      <figure style="margin:0"><img class="shot" src="assets/img/compare-512-4096.jpg" alt="The same detail of Balk Acid at the original 512 feedback size, soft and blurry, and at 4096, sharp with fine lines" loading="lazy"><figcaption>Rovastar &amp; Idiot24-7 – Balk Acid, same moment, same detail. Left: 512² feedback, as on the hardware. Right: 4096².</figcaption></figure>
+      <div>
+        <h3>The original look, at any resolution</h3>
+        <p>The feedback image can be 512² (as on the hardware) up to 8192². Waveforms stay one pixel thin, so higher resolution shows finer detail. If you want the original's softness at 4K, the HD softening option blurs each frame by exactly the right amount.</p>
+        <p>The rendering runs on the GPU through wgpu (Metal on macOS). Tests check that the GPU produces the same pixels as a plain CPU reference written straight from the hardware's design.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Everything you need on stage</h2>
+    <div class="grid3" style="margin-top:20px">
+      <div class="panel"><h3>Sound in</h3><p>Any input your Mac sees: microphone, line in, or BlackHole for audio from other apps. Bass, mid and treble are measured exactly as Flickernoise did.</p><div class="meter"><b style="width:78%"></b></div><div class="meter"><b style="width:52%"></b></div><div class="meter"><b style="width:31%"></b></div></div>
+      <div class="panel"><h3>MIDI and OSC</h3><p>Every preset is controllable: 22 app-wide controls, all 74 preset parameters on channel 16, and named controls. OSC on port 4444 accepts the original <code>/patch</code>, <code>/osd</code>, <code>/variable</code> and <code>/midi</code> messages.</p></div>
+      <div class="panel"><h3>Camera and pictures</h3><p>A live camera (macOS) or still images and frame folders feed the presets that mix video in. They're tagged <span class="tag" style="background:#2f5d4a;color:#c8f0dd">CAM</span> in the library.</p></div>
+      <div class="panel"><h3>DMX over Art-Net</h3><p>The original's DMX512 in and out become Art-Net on your network: lighting faders steer the visuals, and presets can drive lights.</p></div>
+      <div class="panel"><h3>Live code editor</h3><p>Edit a preset's equations while it plays. Errors show with line numbers, and Live mode applies changes as you type.</p></div>
+      <div class="panel"><h3>Offline renderer</h3><p><code>mmrender</code> turns any preset and a WAV file into PNG frames for video editing, at any resolution.</p></div>
+    </div>
+    <div class="split" style="margin-top:40px">
+      <div>
+        <h3>See every message</h3>
+        <p>The Control tab lists every MIDI and OSC control with its CC number and address, a Learn button for each, and a monitor showing every incoming message and where it went. A Max/MSP test patch with a slider for every control is included.</p>
+        <p><a href="docs/controls.html">The full control list</a></p>
+      </div>
+      <img class="shot" src="assets/img/app-control.jpg" alt="The Control tab: MIDI devices, OSC port, the message monitor and the list of app-wide controls with CC numbers and OSC addresses" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section class="band" id="get-started">
+  <div class="wrap split">
+    <div>
+      <h2>Get started</h2>
+      <p><b>The easy way:</b> download the <code>.dmg</code> from the <a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/releases">Releases page</a>, drag Milkymist RS to Applications, and open it. You need a Mac with Apple Silicon and macOS 11 or newer.</p>
+      <p><b>From source</b>, in the Terminal app, one command at a time (the first build takes 10–15 minutes):</p>
+      <p class="dim small">Linux builds from source and passes all tests, without the live camera. Windows is not tested yet.</p>
+      <p><a class="btn" href="docs/installation.html">Installation guide</a></p>
+    </div>
+    <ol class="steps">
+      <li><div><b>Install Rust</b> (skip if <code>cargo --version</code> shows 1.85 or newer)<pre><code>curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code></pre></div></li>
+      <li><div><b>Install Apple's command line tools</b> (needed for the camera)<pre><code>xcode-select --install</code></pre></div></li>
+      <li><div><b>Get the code</b><pre><code>git clone https://github.com/YOUR-ACCOUNT/milkymist-rs.git ~/milkymist-rs</code></pre></div></li>
+      <li><div><b>Start it</b>. Two windows open, Output and Controls. Allow microphone access when macOS asks.<pre><code>cd ~/milkymist-rs
+cargo run --release -p milkymist-app</code></pre></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap split rev">
+    <div>
+      <h2>Built on other people's work</h2>
+      <p>milkymist-rs is a translation of open-source code: <a href="https://github.com/m-labs/flickernoise">Flickernoise</a> and the <a href="https://github.com/m-labs/milkymist">Milkymist SoC</a> by Sébastien Bourdeauducq and contributors, which drew on Ryan Geiss's <a href="https://www.geisswerks.com/milkdrop/">MilkDrop</a>. The presets are by Geiss, Krash, Rovastar, Aderrasi and many others, adapted for the Milkymist One.</p>
+      <p>It continues their work under the same licence, GPL-3.0, and credits every source.</p>
+      <div class="actions"><a class="btn" href="history.html">Read the history</a><a class="btn" href="credits.html">All credits</a></div>
+    </div>
+    <img class="shot" src="assets/img/app-editor.jpg" alt="The Editor tab with a preset's equations: decay, zoom, rotation, per-frame colour formulas" loading="lazy">
+  </div>
+</section>
+
+<script>
+{
+  // Exact vs Smooth timeline: 1/5 s; original frames every 1/24 s, display frames every 1/60 s.
+  const s = document.getElementById("modes");
+  const draw = () => {
+    const W = s.clientWidth, H = s.clientHeight, L = W < 520 ? 70 : 120, R = 16;
+    const x = (t) => L + (W - L - R) * (t / 0.2);
+    const rows = [["Preset logic", 0.25], ["Exact screen", 0.55], ["Smooth screen", 0.85]];
+    let o = "";
+    for (const [label, f] of rows) {
+      const y = H * f;
+      o += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.3)" stroke-width="2"/><text x="${L - 10}" y="${y + 5}" text-anchor="end">${W < 520 ? label.split(" ")[0] : label}</text>`;
+    }
+    for (let k = 0; k * (1 / 24) <= 0.2 + 1e-9; k++) {
+      const t = k / 24, X = x(t);
+      o += `<rect x="${X - 3}" y="${H * 0.25 - 16}" width="6" height="32" rx="2" fill="#ff6fae"/>`;
+      o += `<rect x="${X - 3}" y="${H * 0.55 - 16}" width="6" height="32" rx="2" fill="#ff6fae"/>`;
+    }
+    for (let k = 0; k * (1 / 60) <= 0.2 + 1e-9; k++) {
+      const t = k / 60, X = x(t), ph = (t * 24) % 1;
+      const onTick = ph < 0.01 || ph > 0.99;
+      o += `<rect x="${X - 2.5}" y="${H * 0.85 - 14}" width="5" height="28" rx="2" fill="${onTick ? "#ff6fae" : "#9b7bff"}" opacity="${onTick ? 1 : 0.55 + 0.45 * ph}"/>`;
+    }
+    o += `<text x="${W - R}" y="${H - 4}" text-anchor="end">0.2 s</text><text x="${L}" y="${H - 4}">0</text>`;
+    s.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${o}</svg>`;
+  };
+  const ro = new ResizeObserver(draw);
+  ro.observe(s);
+}
+</script>
+
+</main>
+<footer><div class="wrap cols">
+  <div>
+    <a class="brand" href="index.html" style="margin-bottom:10px"><img src="assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+    <p>An independent, open-source port of the Milkymist One video synthesizer and its Flickernoise software, by the
+    Milkymist project (now <a style="display:inline" href="https://m-labs.hk/">M-Labs</a>), whose presets descend from Ryan Geiss's MilkDrop. GPL-3.0. Version 0.3.2.</p>
+    <p>"Milkymist" is a trademark of Sébastien Bourdeauducq. This project is not affiliated with or endorsed by M-Labs.</p>
+  </div>
+  <div><h4>Project</h4><a href="how-it-works.html">How it works</a><a href="history.html">History</a><a href="credits.html">Credits</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">Source code</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/releases">Releases</a></div>
+  <div><h4>Docs</h4><a href="docs/installation.html">Installation</a><a href="docs/first-run.html">First run</a><a href="docs/midi.html">MIDI</a><a href="docs/writing-presets.html">Writing presets</a><a href="docs/troubleshooting.html">Troubleshooting</a></div>
+  <div><h4>Original work</h4><a href="https://github.com/m-labs/flickernoise">Flickernoise</a><a href="https://github.com/m-labs/milkymist">Milkymist SoC</a><a href="https://m-labs.hk/misc/m1/">Milkymist One</a><a href="https://www.geisswerks.com/milkdrop/">MilkDrop</a></div>
+</div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

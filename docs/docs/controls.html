@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controls reference · milkymist-rs</title>
+<meta name="description" content="Every MIDI CC and OSC address, with ranges and types, generated from the app&#x27;s code.">
+<meta property="og:title" content="Controls reference · milkymist-rs">
+<meta property="og:description" content="Every MIDI CC and OSC address, with ranges and types, generated from the app&#x27;s code.">
+<meta property="og:image" content="../assets/img/gallery/geiss-tornado.jpg">
+<link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cousine:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<canvas id="viz" aria-hidden="true"></canvas><div class="bgstill" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+  <nav aria-label="Main"><ul><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">GitHub</a></li></ul></nav>
+  <a class="keyhint" href="#" data-open="menu-help">F1 keys</a>
+  <div class="hud" aria-live="off" title="The visual behind this page, as MilkDrop shows its preset name (press N for the next)"><b id="hud-preset"></b><span id="hud-fps"></span></div>
+</div></header>
+<div class="menu" id="menu-help" hidden role="dialog" aria-label="Keys">
+  <h4>Keys on this site</h4>
+  <table><tr><td><kbd>F1</kbd> or <kbd>?</kbd></td><td>this help</td></tr><tr><td><kbd>L</kbd></td><td>load a page (↑ ↓ Enter)</td></tr><tr><td><kbd>N</kbd></td><td>next background visual</td></tr><tr><td><kbd>Esc</kbd></td><td>close</td></tr></table>
+  <p class="foot">The same letters MilkDrop used: F1 help, L load.</p>
+</div>
+<div class="menu" id="menu-load" hidden role="dialog" aria-label="Load a page"><h4>Load page</h4><ol><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="../docs/installation.html">Installation</a></li><li><a href="../docs/first-run.html">First run</a></li><li><a href="../docs/interface.html">The control window</a></li><li><a href="../docs/presets.html">Presets</a></li><li><a href="../docs/sound.html">Sound input</a></li><li><a href="../docs/output.html">Output and picture</a></li><li><a href="../docs/camera.html">Camera and pictures</a></li><li><a href="../docs/midi.html">MIDI</a></li><li><a href="../docs/osc.html">OSC</a></li><li><a href="../docs/dmx.html">DMX over Art-Net</a></li><li><a href="../docs/writing-presets.html">Writing presets</a></li><li><a href="../docs/troubleshooting.html">Troubleshooting</a></li><li><a href="../docs/faq.html">Questions and answers</a></li><li><a href="../docs/controls.html">Controls reference</a></li><li><a href="../docs/changelog.html">Changelog</a></li></ol><p class="foot">↑ ↓ to choose, Enter to open, Esc to close</p></div>
+<main>
+<div class="wrap docs">
+<aside class="side" aria-label="Documentation"><h4>Documentation</h4><a href="index.html">Overview</a><h4>Getting started</h4><a href="installation.html">Installation</a><a href="first-run.html">First run</a><h4>User guide</h4><a href="interface.html">The control window</a><a href="presets.html">Presets</a><a href="sound.html">Sound input</a><a href="output.html">Output and picture</a><a href="camera.html">Camera and pictures</a><h4>Connecting</h4><a href="midi.html">MIDI</a><a href="osc.html">OSC</a><a href="dmx.html">DMX over Art-Net</a><h4>Creating</h4><a href="writing-presets.html">Writing presets</a><h4>Help</h4><a href="troubleshooting.html">Troubleshooting</a><a href="faq.html">Questions and answers</a><h4>Reference</h4><a href="controls.html" aria-current="page">Controls reference</a><a href="changelog.html">Changelog</a><h4>Developers</h4><a href="guide.html">Building and developing</a><a href="engine.html">How the engine works</a><a href="live.html">The live app</a><a href="validation.html">Validation</a><a href="notice.html">Notice and licences</a>
+
+<h4>Source</h4><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/blob/HEAD/docs/CONTROLS.md">Edit on GitHub</a></aside>
+<article class="doc"><h1 id="control-list-midi-and-osc">Control list: MIDI and OSC</h1>
+<p>Generated by <code>cargo run -p mm-live --example controls_list &gt; docs/CONTROLS.md</code>
+from the app's own code. Do not edit by hand.</p>
+<p><strong>Every preset can be controlled by MIDI and by OSC.</strong> The app's
+<strong>Control</strong> tab shows all of this live; its monitor lists every incoming
+MIDI and OSC message and where it went.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>There are three layers, all reachable by MIDI and by OSC, on every preset:</p>
+<ol>
+<li><strong>The control list (section 1)</strong> works on <strong>every preset</strong>: picture
+   controls (they act on the preset's output after its equations run, so
+   a preset cannot override them), preset switching, and the app's live
+   settings. Each control has a MIDI CC (change it in the Control tab:
+   type it, or click Learn and move a control) and a fixed OSC address.</li>
+<li><strong>Preset parameters (section 2)</strong>: all 74 built-in variables of
+   whichever preset is playing (zoom, decay, colours, borders, waves,
+   motion vectors, echo, q1–q8, …). Fixed numbers for every preset: MIDI
+   <strong>channel 16, CC n = parameter n</strong>, OSC <code>/param/&lt;name&gt;</code>.</li>
+<li><strong>A preset's own named controls (section 3).</strong> Four presets also
+   declare named controls. They work while that preset plays, by their
+   MIDI CC or by OSC <code>/preset/&lt;control&gt;</code>.</li>
+</ol>
+<p>Plus <strong>preset selection</strong>: MIDI Program Change <em>n</em> or OSC <code>/patch n</code> plays
+Library entry <em>n</em> (0 = first). Max's <code>pgmout</code> counts from 1.</p>
+<h3 id="values">Values</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>MIDI</th>
+<th>OSC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Faders, knobs</td>
+<td>CC value 0–127</td>
+<td>float 0.0–1.0</td>
+</tr>
+<tr>
+<td>Buttons</td>
+<td>press = value &gt; 63</td>
+<td>value &gt; 0.5, or a message with no value</td>
+</tr>
+<tr>
+<td>Encoders (preset controls of type "differential")</td>
+<td>1–63 = up, 65–127 = down (127 = −1)</td>
+<td>steps: <code>1</code>, <code>-1</code>, <code>5</code> …</td>
+</tr>
+</tbody>
+</table>
+<p>OSC goes to UDP port <strong>4444</strong> (Control tab › OSC).</p>
+<h2 id="1-app-wide-controls-every-preset">1. App-wide controls: every preset</h2>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Control</th>
+<th>MIDI CC (default, any channel)</th>
+<th>OSC address</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Picture</td>
+<td>Zoom</td>
+<td>70</td>
+<td><code>/mm/zoom</code></td>
+<td>centre = as written; up zooms in, down zooms out</td>
+</tr>
+<tr>
+<td>Picture</td>
+<td>Rotation</td>
+<td>71</td>
+<td><code>/mm/rotate</code></td>
+<td>centre = as written; up/down spin either way</td>
+</tr>
+<tr>
+<td>Picture</td>
+<td>Move X</td>
+<td>72</td>
+<td><code>/mm/moveX</code></td>
+<td>centre = as written; drifts the image sideways</td>
+</tr>
+<tr>
+<td>Picture</td>
+<td>Move Y</td>
+<td>73</td>
+<td><code>/mm/moveY</code></td>
+<td>centre = as written; drifts the image up/down</td>
+</tr>
+<tr>
+<td>Picture</td>
+<td>Trails</td>
+<td>74</td>
+<td><code>/mm/trails</code></td>
+<td>max = as written; lower = shorter trails</td>
+</tr>
+<tr>
+<td>Picture</td>
+<td>Waveform brightness</td>
+<td>75</td>
+<td><code>/mm/wave</code></td>
+<td>centre = as written; 0 hides it, max doubles it</td>
+</tr>
+<tr>
+<td>Picture</td>
+<td>Camera mix</td>
+<td>76</td>
+<td><code>/mm/camera</code></td>
+<td>adds the video input to any preset (0 = none; builds up fast)</td>
+</tr>
+<tr>
+<td>Picture</td>
+<td>Echo</td>
+<td>77</td>
+<td><code>/mm/echo</code></td>
+<td>video echo amount (0 = as written)</td>
+</tr>
+<tr>
+<td>Presets</td>
+<td>Previous preset</td>
+<td>78</td>
+<td><code>/mm/prev</code></td>
+<td>button</td>
+</tr>
+<tr>
+<td>Presets</td>
+<td>Next preset</td>
+<td>79</td>
+<td><code>/mm/next</code></td>
+<td>button</td>
+</tr>
+<tr>
+<td>Presets</td>
+<td>Blackout</td>
+<td>80</td>
+<td><code>/mm/blackout</code></td>
+<td>button: toggles</td>
+</tr>
+<tr>
+<td>Presets</td>
+<td>Show title</td>
+<td>81</td>
+<td><code>/mm/title</code></td>
+<td>button: shows the preset name on the output</td>
+</tr>
+<tr>
+<td>App</td>
+<td>Auto-switch</td>
+<td>82</td>
+<td><code>/mm/auto</code></td>
+<td>button: toggles auto-switch</td>
+</tr>
+<tr>
+<td>App</td>
+<td>Auto-switch interval</td>
+<td>83</td>
+<td><code>/mm/interval</code></td>
+<td>5 s (0) … 120 s (max)</td>
+</tr>
+<tr>
+<td>App</td>
+<td>Random order</td>
+<td>84</td>
+<td><code>/mm/random</code></td>
+<td>button: toggles</td>
+</tr>
+<tr>
+<td>App</td>
+<td>Titles on change</td>
+<td>85</td>
+<td><code>/mm/titles</code></td>
+<td>button: toggles showing the name on preset change</td>
+</tr>
+<tr>
+<td>App</td>
+<td>HD softening</td>
+<td>86</td>
+<td><code>/mm/soften</code></td>
+<td>button: toggles</td>
+</tr>
+<tr>
+<td>App</td>
+<td>A/B compare</td>
+<td>87</td>
+<td><code>/mm/compare</code></td>
+<td>button: toggles (512 left, HD right)</td>
+</tr>
+<tr>
+<td>App</td>
+<td>Aspect</td>
+<td>88</td>
+<td><code>/mm/aspect</code></td>
+<td>button: stretch → 4:3 bars → 4:3 crop</td>
+</tr>
+<tr>
+<td>App</td>
+<td>Feedback size</td>
+<td>89</td>
+<td><code>/mm/size</code></td>
+<td>5 steps: 512, 1024, 2048, 4096, 8192</td>
+</tr>
+<tr>
+<td>App</td>
+<td>Audio gain</td>
+<td>90</td>
+<td><code>/mm/gain</code></td>
+<td>0.1× (0) … 1× (centre) … 8× (max)</td>
+</tr>
+<tr>
+<td>Presets</td>
+<td>Reset preset parameters</td>
+<td>91</td>
+<td><code>/mm/reset</code></td>
+<td>button: every preset parameter back to the preset's own value</td>
+</tr>
+</tbody>
+</table>
+<p>CCs 70–91 are not used by any bundled preset (checked by the test
+<code>no_bundled_preset_uses_the_default_global_ccs</code>).</p>
+<h3 id="other-osc-addresses">Other OSC addresses</h3>
+<table>
+<thead>
+<tr>
+<th>Address</th>
+<th>Arguments</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/patch</code></td>
+<td>int n</td>
+<td>plays Library entry n (0 = first)</td>
+</tr>
+<tr>
+<td><code>/osd</code></td>
+<td>string</td>
+<td>shows the text on the output</td>
+</tr>
+<tr>
+<td><code>/param/&lt;name&gt;</code></td>
+<td>float 0.0–1.0</td>
+<td>a preset parameter (section 2)</td>
+</tr>
+<tr>
+<td><code>/param/reset</code></td>
+<td>—</td>
+<td>all parameters back to the preset's values</td>
+</tr>
+<tr>
+<td><code>/variable</code></td>
+<td>int 1–4, float</td>
+<td>sets <code>osc1</code>–<code>osc4</code> (only presets whose code reads them, e.g. <code>tools/max/OSC test.fnp</code>)</td>
+</tr>
+<tr>
+<td><code>/midi</code></td>
+<td>MIDI message</td>
+<td>handled exactly like MIDI input</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-preset-parameters-every-preset-midi-channel-16-and-param">2. Preset parameters: every preset, MIDI channel 16 and <code>/param/</code></h2>
+<p>Each frame the engine resets every parameter to the preset's starting
+value, then runs the preset's equations. A knob therefore acts in one of
+two ways, decided per preset when it loads (the Control tab shows which):</p>
+<ul>
+<li><strong>starting value</strong>: the preset never assigns the parameter, or only
+  adjusts it relative to itself (<code>zoom = zoom + 0.02*bass</code>). The knob sets
+  the starting value and the preset's own motion continues on top.</li>
+<li><strong>overrides</strong>: the preset overwrites it outright (<code>zoom = 1 +
+  0.03*bass</code>). The knob replaces the result, so it always has an effect.</li>
+</ul>
+<p>Parameters are untouched until moved, and go back to the preset's values
+on preset change, OSC <code>/param/reset</code>, or the <em>Reset preset parameters</em>
+control. MIDI: value 0–127 across the range. OSC: 0.0–1.0 across the range.
+Channel 16 is reserved for parameters (change it in the Control tab;
+messages on it don't reach other controls).</p>
+<p><strong>Type</strong> says how much of a knob's travel matters: <em>continuous</em> uses
+the whole range; <em>whole numbers</em> has only the listed number of distinct
+values (e.g. <code>wave_mode</code>: 8 steps, 0–7), spread evenly over the knob;
+<em>on/off</em> switches at the middle.</p>
+<table>
+<thead>
+<tr>
+<th>CC (ch 16)</th>
+<th>Parameter</th>
+<th>OSC address</th>
+<th>Range</th>
+<th>Type</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>sx</td>
+<td><code>/param/sx</code></td>
+<td>0.8 … 1.2</td>
+<td>continuous</td>
+<td>horizontal stretch of the feedback each frame</td>
+</tr>
+<tr>
+<td>2</td>
+<td>sy</td>
+<td><code>/param/sy</code></td>
+<td>0.8 … 1.2</td>
+<td>continuous</td>
+<td>vertical stretch of the feedback each frame</td>
+</tr>
+<tr>
+<td>3</td>
+<td>cx</td>
+<td><code>/param/cx</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>horizontal centre of zoom/rotation/stretch</td>
+</tr>
+<tr>
+<td>4</td>
+<td>cy</td>
+<td><code>/param/cy</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>vertical centre of zoom/rotation/stretch</td>
+</tr>
+<tr>
+<td>5</td>
+<td>rot</td>
+<td><code>/param/rot</code></td>
+<td>-0.2 … 0.2</td>
+<td>continuous</td>
+<td>rotation of the feedback each frame (radians)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>dx</td>
+<td><code>/param/dx</code></td>
+<td>-0.05 … 0.05</td>
+<td>continuous</td>
+<td>sideways drift of the feedback each frame</td>
+</tr>
+<tr>
+<td>7</td>
+<td>dy</td>
+<td><code>/param/dy</code></td>
+<td>-0.05 … 0.05</td>
+<td>continuous</td>
+<td>vertical drift of the feedback each frame</td>
+</tr>
+<tr>
+<td>8</td>
+<td>zoom</td>
+<td><code>/param/zoom</code></td>
+<td>0.8 … 1.2</td>
+<td>continuous</td>
+<td>zoom of the feedback each frame (&gt;1 = in)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>decay</td>
+<td><code>/param/decay</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>how much of the previous frame survives (trail length)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>wave_mode</td>
+<td><code>/param/wave_mode</code></td>
+<td>0 … 7</td>
+<td>whole numbers (8 steps)</td>
+<td>waveform shape (0–7)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>wave_scale</td>
+<td><code>/param/wave_scale</code></td>
+<td>0 … 10</td>
+<td>continuous</td>
+<td>waveform size</td>
+</tr>
+<tr>
+<td>12</td>
+<td>wave_additive</td>
+<td><code>/param/wave_additive</code></td>
+<td>0 … 1</td>
+<td>on/off</td>
+<td>waveform added instead of blended (0/1)</td>
+</tr>
+<tr>
+<td>13</td>
+<td>wave_usedots</td>
+<td><code>/param/wave_usedots</code></td>
+<td>0 … 1</td>
+<td>on/off</td>
+<td>waveform drawn as dots (0/1)</td>
+</tr>
+<tr>
+<td>14</td>
+<td>wave_brighten</td>
+<td><code>/param/wave_brighten</code></td>
+<td>0 … 1</td>
+<td>on/off</td>
+<td>waveform colour maximised (0/1)</td>
+</tr>
+<tr>
+<td>15</td>
+<td>wave_thick</td>
+<td><code>/param/wave_thick</code></td>
+<td>0 … 1</td>
+<td>on/off</td>
+<td>thick waveform lines (0/1)</td>
+</tr>
+<tr>
+<td>16</td>
+<td>wave_x</td>
+<td><code>/param/wave_x</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>waveform horizontal position</td>
+</tr>
+<tr>
+<td>17</td>
+<td>wave_y</td>
+<td><code>/param/wave_y</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>waveform vertical position</td>
+</tr>
+<tr>
+<td>18</td>
+<td>wave_r</td>
+<td><code>/param/wave_r</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>waveform red</td>
+</tr>
+<tr>
+<td>19</td>
+<td>wave_g</td>
+<td><code>/param/wave_g</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>waveform green</td>
+</tr>
+<tr>
+<td>20</td>
+<td>wave_b</td>
+<td><code>/param/wave_b</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>waveform blue</td>
+</tr>
+<tr>
+<td>21</td>
+<td>wave_a</td>
+<td><code>/param/wave_a</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>waveform opacity</td>
+</tr>
+<tr>
+<td>22</td>
+<td>ob_size</td>
+<td><code>/param/ob_size</code></td>
+<td>0 … 0.2</td>
+<td>continuous</td>
+<td>outer border thickness</td>
+</tr>
+<tr>
+<td>23</td>
+<td>ob_r</td>
+<td><code>/param/ob_r</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>outer border red</td>
+</tr>
+<tr>
+<td>24</td>
+<td>ob_g</td>
+<td><code>/param/ob_g</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>outer border green</td>
+</tr>
+<tr>
+<td>25</td>
+<td>ob_b</td>
+<td><code>/param/ob_b</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>outer border blue</td>
+</tr>
+<tr>
+<td>26</td>
+<td>ob_a</td>
+<td><code>/param/ob_a</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>outer border opacity</td>
+</tr>
+<tr>
+<td>27</td>
+<td>ib_size</td>
+<td><code>/param/ib_size</code></td>
+<td>0 … 0.2</td>
+<td>continuous</td>
+<td>inner border thickness</td>
+</tr>
+<tr>
+<td>28</td>
+<td>ib_r</td>
+<td><code>/param/ib_r</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>inner border red</td>
+</tr>
+<tr>
+<td>29</td>
+<td>ib_g</td>
+<td><code>/param/ib_g</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>inner border green</td>
+</tr>
+<tr>
+<td>30</td>
+<td>ib_b</td>
+<td><code>/param/ib_b</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>inner border blue</td>
+</tr>
+<tr>
+<td>31</td>
+<td>ib_a</td>
+<td><code>/param/ib_a</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>inner border opacity</td>
+</tr>
+<tr>
+<td>32</td>
+<td>nMotionVectorsX</td>
+<td><code>/param/nMotionVectorsX</code></td>
+<td>0 … 64</td>
+<td>whole numbers (65 steps)</td>
+<td>motion-vector grid columns</td>
+</tr>
+<tr>
+<td>33</td>
+<td>nMotionVectorsY</td>
+<td><code>/param/nMotionVectorsY</code></td>
+<td>0 … 48</td>
+<td>whole numbers (49 steps)</td>
+<td>motion-vector grid rows</td>
+</tr>
+<tr>
+<td>34</td>
+<td>mv_dx</td>
+<td><code>/param/mv_dx</code></td>
+<td>-0.1 … 0.1</td>
+<td>continuous</td>
+<td>motion-vector grid horizontal offset</td>
+</tr>
+<tr>
+<td>35</td>
+<td>mv_dy</td>
+<td><code>/param/mv_dy</code></td>
+<td>-0.1 … 0.1</td>
+<td>continuous</td>
+<td>motion-vector grid vertical offset</td>
+</tr>
+<tr>
+<td>36</td>
+<td>mv_l</td>
+<td><code>/param/mv_l</code></td>
+<td>0 … 5</td>
+<td>continuous</td>
+<td>motion-vector length</td>
+</tr>
+<tr>
+<td>37</td>
+<td>mv_r</td>
+<td><code>/param/mv_r</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>motion-vector red</td>
+</tr>
+<tr>
+<td>38</td>
+<td>mv_g</td>
+<td><code>/param/mv_g</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>motion-vector green</td>
+</tr>
+<tr>
+<td>39</td>
+<td>mv_b</td>
+<td><code>/param/mv_b</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>motion-vector blue</td>
+</tr>
+<tr>
+<td>40</td>
+<td>mv_a</td>
+<td><code>/param/mv_a</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>motion-vector opacity</td>
+</tr>
+<tr>
+<td>41</td>
+<td>bTexWrap</td>
+<td><code>/param/bTexWrap</code></td>
+<td>0 … 1</td>
+<td>on/off</td>
+<td>feedback wraps around the edges (0/1)</td>
+</tr>
+<tr>
+<td>42</td>
+<td>warp</td>
+<td><code>/param/warp</code></td>
+<td>0 … 3</td>
+<td>continuous</td>
+<td>amount of the built-in wobbly warp</td>
+</tr>
+<tr>
+<td>43</td>
+<td>fWarpAnimSpeed</td>
+<td><code>/param/fWarpAnimSpeed</code></td>
+<td>0 … 5</td>
+<td>continuous</td>
+<td>speed of the warp's motion</td>
+</tr>
+<tr>
+<td>44</td>
+<td>fWarpScale</td>
+<td><code>/param/fWarpScale</code></td>
+<td>0.1 … 5</td>
+<td>continuous</td>
+<td>size of the warp's ripples</td>
+</tr>
+<tr>
+<td>45</td>
+<td>q1</td>
+<td><code>/param/q1</code></td>
+<td>-2 … 2</td>
+<td>continuous</td>
+<td>q1: value handed from per-frame to per-vertex code (preset-specific)</td>
+</tr>
+<tr>
+<td>46</td>
+<td>q2</td>
+<td><code>/param/q2</code></td>
+<td>-2 … 2</td>
+<td>continuous</td>
+<td>q2: preset-specific</td>
+</tr>
+<tr>
+<td>47</td>
+<td>q3</td>
+<td><code>/param/q3</code></td>
+<td>-2 … 2</td>
+<td>continuous</td>
+<td>q3: preset-specific</td>
+</tr>
+<tr>
+<td>48</td>
+<td>q4</td>
+<td><code>/param/q4</code></td>
+<td>-2 … 2</td>
+<td>continuous</td>
+<td>q4: preset-specific</td>
+</tr>
+<tr>
+<td>49</td>
+<td>q5</td>
+<td><code>/param/q5</code></td>
+<td>-2 … 2</td>
+<td>continuous</td>
+<td>q5: preset-specific</td>
+</tr>
+<tr>
+<td>50</td>
+<td>q6</td>
+<td><code>/param/q6</code></td>
+<td>-2 … 2</td>
+<td>continuous</td>
+<td>q6: preset-specific</td>
+</tr>
+<tr>
+<td>51</td>
+<td>q7</td>
+<td><code>/param/q7</code></td>
+<td>-2 … 2</td>
+<td>continuous</td>
+<td>q7: preset-specific</td>
+</tr>
+<tr>
+<td>52</td>
+<td>q8</td>
+<td><code>/param/q8</code></td>
+<td>-2 … 2</td>
+<td>continuous</td>
+<td>q8: preset-specific</td>
+</tr>
+<tr>
+<td>53</td>
+<td>fVideoEchoAlpha</td>
+<td><code>/param/fVideoEchoAlpha</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>echo: opacity of a zoomed second copy</td>
+</tr>
+<tr>
+<td>54</td>
+<td>fVideoEchoZoom</td>
+<td><code>/param/fVideoEchoZoom</code></td>
+<td>0.5 … 2</td>
+<td>continuous</td>
+<td>echo: zoom of the second copy</td>
+</tr>
+<tr>
+<td>55</td>
+<td>nVideoEchoOrientation</td>
+<td><code>/param/nVideoEchoOrientation</code></td>
+<td>0 … 3</td>
+<td>whole numbers (4 steps)</td>
+<td>echo: flip of the second copy (0–3)</td>
+</tr>
+<tr>
+<td>56</td>
+<td>dmx1</td>
+<td><code>/param/dmx1</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>DMX output 1 (Art-Net)</td>
+</tr>
+<tr>
+<td>57</td>
+<td>dmx2</td>
+<td><code>/param/dmx2</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>DMX output 2</td>
+</tr>
+<tr>
+<td>58</td>
+<td>dmx3</td>
+<td><code>/param/dmx3</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>DMX output 3</td>
+</tr>
+<tr>
+<td>59</td>
+<td>dmx4</td>
+<td><code>/param/dmx4</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>DMX output 4</td>
+</tr>
+<tr>
+<td>60</td>
+<td>dmx5</td>
+<td><code>/param/dmx5</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>DMX output 5</td>
+</tr>
+<tr>
+<td>61</td>
+<td>dmx6</td>
+<td><code>/param/dmx6</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>DMX output 6</td>
+</tr>
+<tr>
+<td>62</td>
+<td>dmx7</td>
+<td><code>/param/dmx7</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>DMX output 7</td>
+</tr>
+<tr>
+<td>63</td>
+<td>dmx8</td>
+<td><code>/param/dmx8</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>DMX output 8</td>
+</tr>
+<tr>
+<td>64</td>
+<td>video_a</td>
+<td><code>/param/video_a</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>camera layer opacity (added every frame)</td>
+</tr>
+<tr>
+<td>65</td>
+<td>image1_a</td>
+<td><code>/param/image1_a</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>image 1 opacity</td>
+</tr>
+<tr>
+<td>66</td>
+<td>image1_x</td>
+<td><code>/param/image1_x</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>image 1 horizontal position</td>
+</tr>
+<tr>
+<td>67</td>
+<td>image1_y</td>
+<td><code>/param/image1_y</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>image 1 vertical position</td>
+</tr>
+<tr>
+<td>68</td>
+<td>image1_zoom</td>
+<td><code>/param/image1_zoom</code></td>
+<td>0 … 2</td>
+<td>continuous</td>
+<td>image 1 size</td>
+</tr>
+<tr>
+<td>69</td>
+<td>image1_index</td>
+<td><code>/param/image1_index</code></td>
+<td>0 … 8</td>
+<td>whole numbers (9 steps)</td>
+<td>image 1: which picture</td>
+</tr>
+<tr>
+<td>70</td>
+<td>image2_a</td>
+<td><code>/param/image2_a</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>image 2 opacity</td>
+</tr>
+<tr>
+<td>71</td>
+<td>image2_x</td>
+<td><code>/param/image2_x</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>image 2 horizontal position</td>
+</tr>
+<tr>
+<td>72</td>
+<td>image2_y</td>
+<td><code>/param/image2_y</code></td>
+<td>0 … 1</td>
+<td>continuous</td>
+<td>image 2 vertical position</td>
+</tr>
+<tr>
+<td>73</td>
+<td>image2_zoom</td>
+<td><code>/param/image2_zoom</code></td>
+<td>0 … 2</td>
+<td>continuous</td>
+<td>image 2 size</td>
+</tr>
+<tr>
+<td>74</td>
+<td>image2_index</td>
+<td><code>/param/image2_index</code></td>
+<td>0 … 8</td>
+<td>whole numbers (9 steps)</td>
+<td>image 2: which picture</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-presets-with-controls-of-their-own">3. Presets with controls of their own</h2>
+<h3 id="geiss-werner-tornado-rain-dance-midi-rmx">Geiss &amp; Werner - Tornado (Rain Dance MIDI RMX)</h3>
+<p>Written for: iCon i-creativ</p>
+<table>
+<thead>
+<tr>
+<th>MIDI ch</th>
+<th>CC</th>
+<th>OSC address</th>
+<th>Control</th>
+<th>Type</th>
+<th>Variable</th>
+<th>Mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>any</td>
+<td>7</td>
+<td><code>/preset/fader</code></td>
+<td>fader</td>
+<td>fader/pot</td>
+<td>midi3</td>
+<td>range</td>
+</tr>
+<tr>
+<td>any</td>
+<td>12</td>
+<td><code>/preset/padx</code></td>
+<td>padx</td>
+<td>fader/pot</td>
+<td>midi1</td>
+<td>range</td>
+</tr>
+<tr>
+<td>any</td>
+<td>13</td>
+<td><code>/preset/pady</code></td>
+<td>pady</td>
+<td>fader/pot</td>
+<td>midi2</td>
+<td>range</td>
+</tr>
+<tr>
+<td>any</td>
+<td>40</td>
+<td><code>/preset/e1</code></td>
+<td>e1</td>
+<td>fader/pot</td>
+<td>midi4</td>
+<td>range</td>
+</tr>
+<tr>
+<td>any</td>
+<td>102</td>
+<td><code>/preset/vfader1</code></td>
+<td>vfader1</td>
+<td>fader/pot</td>
+<td>midi5</td>
+<td>range</td>
+</tr>
+<tr>
+<td>any</td>
+<td>103</td>
+<td><code>/preset/vfader2</code></td>
+<td>vfader2</td>
+<td>fader/pot</td>
+<td>midi6</td>
+<td>range</td>
+</tr>
+<tr>
+<td>any</td>
+<td>104</td>
+<td><code>/preset/vfader3</code></td>
+<td>vfader3</td>
+<td>fader/pot</td>
+<td>midi7</td>
+<td>range</td>
+</tr>
+<tr>
+<td>any</td>
+<td>105</td>
+<td><code>/preset/vfader4</code></td>
+<td>vfader4</td>
+<td>fader/pot</td>
+<td>midi8</td>
+<td>range</td>
+</tr>
+</tbody>
+</table>
+<h3 id="demopacmanpacman">demo/pacman/pacman</h3>
+<p>Written for: Faderfox LV3</p>
+<table>
+<thead>
+<tr>
+<th>MIDI ch</th>
+<th>CC</th>
+<th>OSC address</th>
+<th>Control</th>
+<th>Type</th>
+<th>Variable</th>
+<th>Mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>7</td>
+<td><code>/preset/fad1</code></td>
+<td>fad1</td>
+<td>fader/pot</td>
+<td>size_pac</td>
+<td>range</td>
+</tr>
+<tr>
+<td>1</td>
+<td>16</td>
+<td><code>/preset/green1</code></td>
+<td>green1</td>
+<td>button</td>
+<td>pac_ghost</td>
+<td>button</td>
+</tr>
+<tr>
+<td>2</td>
+<td>16</td>
+<td><code>/preset/green2</code></td>
+<td>green2</td>
+<td>button</td>
+<td>pac_stars</td>
+<td>button</td>
+</tr>
+<tr>
+<td>8</td>
+<td>7</td>
+<td><code>/preset/fad8</code></td>
+<td>fad8</td>
+<td>fader/pot</td>
+<td>size_ghost</td>
+<td>range</td>
+</tr>
+<tr>
+<td>8</td>
+<td>16</td>
+<td><code>/preset/green8</code></td>
+<td>green8</td>
+<td>button</td>
+<td>ghost_pac</td>
+<td>button</td>
+</tr>
+<tr>
+<td>9</td>
+<td>1</td>
+<td><code>/preset/joy1x</code></td>
+<td>joy1x</td>
+<td>fader/pot</td>
+<td>joy1x</td>
+<td>range</td>
+</tr>
+<tr>
+<td>9</td>
+<td>2</td>
+<td><code>/preset/joy1y</code></td>
+<td>joy1y</td>
+<td>fader/pot</td>
+<td>joy1y</td>
+<td>range</td>
+</tr>
+<tr>
+<td>10</td>
+<td>1</td>
+<td><code>/preset/joy2x</code></td>
+<td>joy2x</td>
+<td>fader/pot</td>
+<td>joy2x</td>
+<td>range</td>
+</tr>
+<tr>
+<td>10</td>
+<td>2</td>
+<td><code>/preset/joy2y</code></td>
+<td>joy2y</td>
+<td>fader/pot</td>
+<td>joy2y</td>
+<td>range</td>
+</tr>
+</tbody>
+</table>
+<h3 id="demoraindanceraindance">demo/raindance/raindance</h3>
+<p>Written for: Faderfox LV3</p>
+<table>
+<thead>
+<tr>
+<th>MIDI ch</th>
+<th>CC</th>
+<th>OSC address</th>
+<th>Control</th>
+<th>Type</th>
+<th>Variable</th>
+<th>Mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>any</td>
+<td>24</td>
+<td><code>/preset/enc1</code></td>
+<td>enc1</td>
+<td>differential</td>
+<td>twist</td>
+<td>unbounded</td>
+</tr>
+<tr>
+<td>any</td>
+<td>25</td>
+<td><code>/preset/enc2</code></td>
+<td>enc2</td>
+<td>differential</td>
+<td>theta</td>
+<td>cyclic</td>
+</tr>
+<tr>
+<td>any</td>
+<td>27</td>
+<td><code>/preset/enc4</code></td>
+<td>enc4</td>
+<td>differential</td>
+<td>sens_fine</td>
+<td>unbounded</td>
+</tr>
+<tr>
+<td>any</td>
+<td>28</td>
+<td><code>/preset/enc1_push</code></td>
+<td>enc1_push</td>
+<td>switch</td>
+<td>reset_twist</td>
+<td>button</td>
+</tr>
+<tr>
+<td>any</td>
+<td>30</td>
+<td><code>/preset/enc3_push</code></td>
+<td>enc3_push</td>
+<td>switch</td>
+<td>thick</td>
+<td>switch</td>
+</tr>
+<tr>
+<td>any</td>
+<td>31</td>
+<td><code>/preset/enc4_push</code></td>
+<td>enc4_push</td>
+<td>switch</td>
+<td>reset_sens</td>
+<td>switch</td>
+</tr>
+<tr>
+<td>1</td>
+<td>7</td>
+<td><code>/preset/fader1</code></td>
+<td>fader1</td>
+<td>fader/pot</td>
+<td>whirl</td>
+<td>range</td>
+</tr>
+<tr>
+<td>1</td>
+<td>16</td>
+<td><code>/preset/green1</code></td>
+<td>green1</td>
+<td>button</td>
+<td>switch_rot</td>
+<td>button</td>
+</tr>
+<tr>
+<td>1</td>
+<td>17</td>
+<td><code>/preset/blue1</code></td>
+<td>blue1</td>
+<td>button</td>
+<td>set_rot</td>
+<td>button</td>
+</tr>
+<tr>
+<td>2</td>
+<td>7</td>
+<td><code>/preset/fader2</code></td>
+<td>fader2</td>
+<td>fader/pot</td>
+<td>growth</td>
+<td>range</td>
+</tr>
+<tr>
+<td>2</td>
+<td>16</td>
+<td><code>/preset/green2</code></td>
+<td>green2</td>
+<td>button</td>
+<td>switch_zoom</td>
+<td>button</td>
+</tr>
+<tr>
+<td>2</td>
+<td>17</td>
+<td><code>/preset/blue2</code></td>
+<td>blue2</td>
+<td>button</td>
+<td>set_zoom</td>
+<td>button</td>
+</tr>
+<tr>
+<td>3</td>
+<td>7</td>
+<td><code>/preset/fader3</code></td>
+<td>fader3</td>
+<td>fader/pot</td>
+<td>radius</td>
+<td>range</td>
+</tr>
+<tr>
+<td>3</td>
+<td>16</td>
+<td><code>/preset/green3</code></td>
+<td>green3</td>
+<td>button</td>
+<td>switch_dist</td>
+<td>button</td>
+</tr>
+<tr>
+<td>3</td>
+<td>17</td>
+<td><code>/preset/blue3</code></td>
+<td>blue3</td>
+<td>button</td>
+<td>set_dist</td>
+<td>button</td>
+</tr>
+<tr>
+<td>4</td>
+<td>7</td>
+<td><code>/preset/fader4</code></td>
+<td>fader4</td>
+<td>fader/pot</td>
+<td>sensitivity</td>
+<td>range</td>
+</tr>
+<tr>
+<td>4</td>
+<td>16</td>
+<td><code>/preset/green4</code></td>
+<td>green4</td>
+<td>button</td>
+<td>switch_sens</td>
+<td>button</td>
+</tr>
+<tr>
+<td>4</td>
+<td>17</td>
+<td><code>/preset/blue4</code></td>
+<td>blue4</td>
+<td>button</td>
+<td>set_sens</td>
+<td>button</td>
+</tr>
+<tr>
+<td>5</td>
+<td>7</td>
+<td><code>/preset/fader5</code></td>
+<td>fader5</td>
+<td>fader/pot</td>
+<td>red</td>
+<td>range</td>
+</tr>
+<tr>
+<td>6</td>
+<td>7</td>
+<td><code>/preset/fader6</code></td>
+<td>fader6</td>
+<td>fader/pot</td>
+<td>green</td>
+<td>range</td>
+</tr>
+<tr>
+<td>7</td>
+<td>7</td>
+<td><code>/preset/fader7</code></td>
+<td>fader7</td>
+<td>fader/pot</td>
+<td>blue</td>
+<td>range</td>
+</tr>
+<tr>
+<td>8</td>
+<td>7</td>
+<td><code>/preset/fader8</code></td>
+<td>fader8</td>
+<td>fader/pot</td>
+<td>change</td>
+<td>range</td>
+</tr>
+<tr>
+<td>8</td>
+<td>16</td>
+<td><code>/preset/green8</code></td>
+<td>green8</td>
+<td>button</td>
+<td>wrap</td>
+<td>button</td>
+</tr>
+<tr>
+<td>9</td>
+<td>1</td>
+<td><code>/preset/joy1x</code></td>
+<td>joy1x</td>
+<td>fader/pot</td>
+<td>xoff</td>
+<td>range</td>
+</tr>
+<tr>
+<td>9</td>
+<td>2</td>
+<td><code>/preset/joy1y</code></td>
+<td>joy1y</td>
+<td>fader/pot</td>
+<td>yoff</td>
+<td>range</td>
+</tr>
+<tr>
+<td>9</td>
+<td>4</td>
+<td><code>/preset/fx1</code></td>
+<td>fx1</td>
+<td>switch</td>
+<td>offcenter</td>
+<td>switch</td>
+</tr>
+<tr>
+<td>10</td>
+<td>1</td>
+<td><code>/preset/joy2x</code></td>
+<td>joy2x</td>
+<td>fader/pot</td>
+<td>xshift</td>
+<td>range</td>
+</tr>
+<tr>
+<td>10</td>
+<td>2</td>
+<td><code>/preset/joy2y</code></td>
+<td>joy2y</td>
+<td>fader/pot</td>
+<td>yshift</td>
+<td>range</td>
+</tr>
+<tr>
+<td>10</td>
+<td>4</td>
+<td><code>/preset/fx2</code></td>
+<td>fx2</td>
+<td>switch</td>
+<td>shift</td>
+<td>switch</td>
+</tr>
+</tbody>
+</table>
+<h3 id="demowheelwheel">demo/wheel/wheel</h3>
+<p>Written for: Faderfox LV3</p>
+<table>
+<thead>
+<tr>
+<th>MIDI ch</th>
+<th>CC</th>
+<th>OSC address</th>
+<th>Control</th>
+<th>Type</th>
+<th>Variable</th>
+<th>Mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>any</td>
+<td>24</td>
+<td><code>/preset/enc1</code></td>
+<td>enc1</td>
+<td>differential</td>
+<td>speed1</td>
+<td>unbounded</td>
+</tr>
+<tr>
+<td>any</td>
+<td>25</td>
+<td><code>/preset/enc2</code></td>
+<td>enc2</td>
+<td>differential</td>
+<td>(not bound)</td>
+<td></td>
+</tr>
+<tr>
+<td>any</td>
+<td>26</td>
+<td><code>/preset/enc3</code></td>
+<td>enc3</td>
+<td>differential</td>
+<td>speed2</td>
+<td>unbounded</td>
+</tr>
+<tr>
+<td>any</td>
+<td>27</td>
+<td><code>/preset/enc4</code></td>
+<td>enc4</td>
+<td>differential</td>
+<td>(not bound)</td>
+<td></td>
+</tr>
+<tr>
+<td>any</td>
+<td>28</td>
+<td><code>/preset/enc1_push</code></td>
+<td>enc1_push</td>
+<td>button</td>
+<td>reset1</td>
+<td>unbounded</td>
+</tr>
+<tr>
+<td>any</td>
+<td>29</td>
+<td><code>/preset/enc2_push</code></td>
+<td>enc2_push</td>
+<td>button</td>
+<td>(not bound)</td>
+<td></td>
+</tr>
+<tr>
+<td>any</td>
+<td>30</td>
+<td><code>/preset/enc3_push</code></td>
+<td>enc3_push</td>
+<td>button</td>
+<td>reset2</td>
+<td>unbounded</td>
+</tr>
+<tr>
+<td>any</td>
+<td>31</td>
+<td><code>/preset/enc4_push</code></td>
+<td>enc4_push</td>
+<td>button</td>
+<td>(not bound)</td>
+<td></td>
+</tr>
+<tr>
+<td>1</td>
+<td>7</td>
+<td><code>/preset/fad1</code></td>
+<td>fad1</td>
+<td>fader/pot</td>
+<td>size1</td>
+<td>range</td>
+</tr>
+<tr>
+<td>1</td>
+<td>16</td>
+<td><code>/preset/green1</code></td>
+<td>green1</td>
+<td>button</td>
+<td>(not bound)</td>
+<td></td>
+</tr>
+<tr>
+<td>1</td>
+<td>17</td>
+<td><code>/preset/blue1</code></td>
+<td>blue1</td>
+<td>button</td>
+<td>start1</td>
+<td>button</td>
+</tr>
+<tr>
+<td>2</td>
+<td>7</td>
+<td><code>/preset/fad2</code></td>
+<td>fad2</td>
+<td>fader/pot</td>
+<td>alpha1</td>
+<td>range</td>
+</tr>
+<tr>
+<td>2</td>
+<td>16</td>
+<td><code>/preset/green2</code></td>
+<td>green2</td>
+<td>button</td>
+<td>(not bound)</td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>17</td>
+<td><code>/preset/blue2</code></td>
+<td>blue2</td>
+<td>button</td>
+<td>rev1</td>
+<td>button</td>
+</tr>
+<tr>
+<td>3</td>
+<td>7</td>
+<td><code>/preset/fad3</code></td>
+<td>fad3</td>
+<td>fader/pot</td>
+<td>bass1</td>
+<td>range</td>
+</tr>
+<tr>
+<td>3</td>
+<td>16</td>
+<td><code>/preset/green3</code></td>
+<td>green3</td>
+<td>button</td>
+<td>(not bound)</td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td>17</td>
+<td><code>/preset/blue3</code></td>
+<td>blue3</td>
+<td>button</td>
+<td>(not bound)</td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td>7</td>
+<td><code>/preset/fad4</code></td>
+<td>fad4</td>
+<td>fader/pot</td>
+<td>treb1</td>
+<td>range</td>
+</tr>
+<tr>
+<td>4</td>
+<td>16</td>
+<td><code>/preset/green4</code></td>
+<td>green4</td>
+<td>button</td>
+<td>(not bound)</td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td>17</td>
+<td><code>/preset/blue4</code></td>
+<td>blue4</td>
+<td>button</td>
+<td>(not bound)</td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td>7</td>
+<td><code>/preset/fad5</code></td>
+<td>fad5</td>
+<td>fader/pot</td>
+<td>size2</td>
+<td>range</td>
+</tr>
+<tr>
+<td>5</td>
+<td>16</td>
+<td><code>/preset/green5</code></td>
+<td>green5</td>
+<td>button</td>
+<td>(not bound)</td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td>17</td>
+<td><code>/preset/blue5</code></td>
+<td>blue5</td>
+<td>button</td>
+<td>start2</td>
+<td>button</td>
+</tr>
+<tr>
+<td>6</td>
+<td>7</td>
+<td><code>/preset/fad6</code></td>
+<td>fad6</td>
+<td>fader/pot</td>
+<td>alpha2</td>
+<td>range</td>
+</tr>
+<tr>
+<td>6</td>
+<td>16</td>
+<td><code>/preset/green6</code></td>
+<td>green6</td>
+<td>button</td>
+<td>(not bound)</td>
+<td></td>
+</tr>
+<tr>
+<td>6</td>
+<td>17</td>
+<td><code>/preset/blue6</code></td>
+<td>blue6</td>
+<td>button</td>
+<td>rev2</td>
+<td>button</td>
+</tr>
+<tr>
+<td>7</td>
+<td>7</td>
+<td><code>/preset/fad7</code></td>
+<td>fad7</td>
+<td>fader/pot</td>
+<td>bass2</td>
+<td>range</td>
+</tr>
+<tr>
+<td>7</td>
+<td>16</td>
+<td><code>/preset/green7</code></td>
+<td>green7</td>
+<td>button</td>
+<td>(not bound)</td>
+<td></td>
+</tr>
+<tr>
+<td>7</td>
+<td>17</td>
+<td><code>/preset/blue7</code></td>
+<td>blue7</td>
+<td>button</td>
+<td>(not bound)</td>
+<td></td>
+</tr>
+<tr>
+<td>8</td>
+<td>7</td>
+<td><code>/preset/fad8</code></td>
+<td>fad8</td>
+<td>fader/pot</td>
+<td>treb2</td>
+<td>range</td>
+</tr>
+<tr>
+<td>8</td>
+<td>16</td>
+<td><code>/preset/green8</code></td>
+<td>green8</td>
+<td>button</td>
+<td>(not bound)</td>
+<td></td>
+</tr>
+<tr>
+<td>8</td>
+<td>17</td>
+<td><code>/preset/blue8</code></td>
+<td>blue8</td>
+<td>button</td>
+<td>(not bound)</td>
+<td></td>
+</tr>
+<tr>
+<td>9</td>
+<td>1</td>
+<td><code>/preset/joy1x</code></td>
+<td>joy1x</td>
+<td>fader/pot</td>
+<td>joy1x</td>
+<td>range</td>
+</tr>
+<tr>
+<td>9</td>
+<td>2</td>
+<td><code>/preset/joy1y</code></td>
+<td>joy1y</td>
+<td>fader/pot</td>
+<td>joy1y</td>
+<td>range</td>
+</tr>
+<tr>
+<td>9</td>
+<td>4</td>
+<td><code>/preset/fx1</code></td>
+<td>fx1</td>
+<td>switch</td>
+<td>fx1</td>
+<td>switch</td>
+</tr>
+<tr>
+<td>10</td>
+<td>1</td>
+<td><code>/preset/joy2x</code></td>
+<td>joy2x</td>
+<td>fader/pot</td>
+<td>joy2x</td>
+<td>range</td>
+</tr>
+<tr>
+<td>10</td>
+<td>2</td>
+<td><code>/preset/joy2y</code></td>
+<td>joy2y</td>
+<td>fader/pot</td>
+<td>joy2y</td>
+<td>range</td>
+</tr>
+<tr>
+<td>10</td>
+<td>4</td>
+<td><code>/preset/fx2</code></td>
+<td>fx2</td>
+<td>switch</td>
+<td>fx2</td>
+<td>switch</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-presets-without-named-controls-of-their-own-119">4. Presets without named controls of their own (119)</h2>
+<p>These are controlled through sections 1 and 2 (MIDI and OSC) and preset
+selection.</p>
+<ul>
+<li>Aderassi - Making time</li>
+<li>Aderrasi - Airs</li>
+<li>Aderrasi - Antidote (Aqualung Mix)</li>
+<li>Aderrasi - Bow to gravity</li>
+<li>Aderrasi - Variants Of Eternity (Shaking mix)</li>
+<li>Bmelgren &amp; Krash - Rainbow Orb Peacock (Lonely Signal Gone Mad Mix)</li>
+<li>bmelgren - Godhead (Video mix)</li>
+<li>EvilJim - Ice Drops</li>
+<li>Fvese - The Tunnel (Final Stage Mix)</li>
+<li>Geiss - Approach</li>
+<li>Geiss - Cruzin'</li>
+<li>Geiss - Eggs</li>
+<li>Geiss - Shift</li>
+<li>Geiss - The Fatty Lumpkin Sunkle Tweaker</li>
+<li>Geiss - Tornado</li>
+<li>Idiot &amp; Rovastar - Altars Of Madness 2 (X42 Mix)</li>
+<li>Illusion &amp; Che - The Piper</li>
+<li>Illusion &amp; Rovastar - Clouded Bottle</li>
+<li>Illusion &amp; Unchained - Frozen Eye 1</li>
+<li>Jeremie - conduirebourre.com</li>
+<li>Krash - Digital Flame</li>
+<li>Krash - Digital Flame (Video remix)</li>
+<li>Krash - Interwoven (Nightmare Weft Mix)</li>
+<li>Lekernel &amp; fiShbRaiN - crazy face</li>
+<li>Lekernel &amp; Geiss - Shaking</li>
+<li>Lekernel &amp; Krash - Boil off (DMX)</li>
+<li>Lekernel &amp; Krash - Personal Shroomery</li>
+<li>Lekernel &amp; Rovastar &amp; Fvese - Subconscious Objects</li>
+<li>Lekernel &amp; Rozzor &amp; Aderassi - Video Cannon</li>
+<li>Lekernel - Disc Explosion</li>
+<li>Lekernel - Drawing Board (DMX)</li>
+<li>Lekernel - Eerie Beri</li>
+<li>Lekernel - Falling (DMX)</li>
+<li>Lekernel - FullScreen Video-in Preview</li>
+<li>Lekernel - Musique de telephone</li>
+<li>Lekernel - Pulsating photography</li>
+<li>Lekernel - Sailing</li>
+<li>Lekernel - Spiralling</li>
+<li>Lekernel - Star Ballet</li>
+<li>Lekernel - Star Ballet (Bass Travel Mix)</li>
+<li>Lekernel - Star Ballet (Fountain Mix)</li>
+<li>Lekernel - Starpainter</li>
+<li>Lekernel - The psychedelic drunken boat</li>
+<li>Lekernel - Vibrant Plasma Streams</li>
+<li>nil - Cid and Lucy</li>
+<li>Philpraxis - Eight bit starfield</li>
+<li>Rovastar &amp; Fvese - Dark Subconscious</li>
+<li>Rovastar &amp; Idiot24-7 - Balk Acid</li>
+<li>Rovastar &amp; Idiot24-7 - Balk Acid (DMX madness)</li>
+<li>Rovastar - A Million Miles from Earth</li>
+<li>Rovastar - Cosmic Echoes 2</li>
+<li>Rovastar - Explosive Minds</li>
+<li>Rovastar - Forgotten Moon</li>
+<li>Rovastar - Hallucinogenic Pyramids</li>
+<li>Rovastar - Torrid Tales</li>
+<li>Rozzor &amp; Aderrasi - Canon (DMX out)</li>
+<li>Telek - Slow Shift Matrix (bb4.5)</li>
+<li>Unchained - A Matter Of Taste (Remix)</li>
+<li>Zylot - The Inner Workings of my New Computer</li>
+<li>attic/Aderassi - Making time</li>
+<li>attic/Aderrasi - Airs</li>
+<li>attic/Aderrasi - Antidote (Aqualung Mix)</li>
+<li>attic/Aderrasi - Bow to gravity</li>
+<li>attic/Aderrasi - Variants Of Eternity (Shaking mix)</li>
+<li>attic/Bmelgren &amp; Krash - Rainbow Orb Peacock (Lonely Signal Gone Mad Mix)</li>
+<li>attic/bmelgren - Godhead (Video mix)</li>
+<li>attic/EvilJim - Ice Drops</li>
+<li>attic/Fvese - The Tunnel (Final Stage Mix)</li>
+<li>attic/Geiss &amp; Werner - Tornado (Rain Dance MIDI RMX)</li>
+<li>attic/Geiss - Approach</li>
+<li>attic/Geiss - Cruzin'</li>
+<li>attic/Geiss - Eggs</li>
+<li>attic/Geiss - Shift</li>
+<li>attic/Geiss - The Fatty Lumpkin Sunkle Tweaker</li>
+<li>attic/Geiss - Tornado</li>
+<li>attic/Idiot &amp; Rovastar - Altars Of Madness 2 (X42 Mix)</li>
+<li>attic/Illusion &amp; Che - The Piper</li>
+<li>attic/Illusion &amp; Rovastar - Clouded Bottle</li>
+<li>attic/Illusion &amp; Unchained - Frozen Eye 1</li>
+<li>attic/Jeremie - conduirebourre.com</li>
+<li>attic/Krash - Digital Flame</li>
+<li>attic/Krash - Digital Flame (Video remix)</li>
+<li>attic/Krash - Interwoven (Nightmare Weft Mix)</li>
+<li>attic/Lekernel &amp; fiShbRaiN - crazy face</li>
+<li>attic/Lekernel &amp; Geiss - Shaking</li>
+<li>attic/Lekernel &amp; Krash - Boil off (DMX)</li>
+<li>attic/Lekernel &amp; Krash - Personal Shroomery</li>
+<li>attic/Lekernel &amp; Rovastar &amp; Fvese - Subconscious Objects</li>
+<li>attic/Lekernel &amp; Rozzor &amp; Aderassi - Video Cannon</li>
+<li>attic/Lekernel - Disc Explosion</li>
+<li>attic/Lekernel - Drawing Board (DMX)</li>
+<li>attic/Lekernel - Eerie Beri</li>
+<li>attic/Lekernel - Falling (DMX)</li>
+<li>attic/Lekernel - FullScreen Video-in Preview</li>
+<li>attic/Lekernel - Musique de telephone</li>
+<li>attic/Lekernel - Pulsating photography</li>
+<li>attic/Lekernel - Sailing</li>
+<li>attic/Lekernel - Spiralling</li>
+<li>attic/Lekernel - Star Ballet</li>
+<li>attic/Lekernel - Star Ballet (Bass Travel Mix)</li>
+<li>attic/Lekernel - Star Ballet (Fountain Mix)</li>
+<li>attic/Lekernel - Starpainter</li>
+<li>attic/Lekernel - The psychedelic drunken boat</li>
+<li>attic/Lekernel - Vibrant Plasma Streams</li>
+<li>attic/nil - Cid and Lucy</li>
+<li>attic/Philpraxis - Eight bit starfield</li>
+<li>attic/Rovastar &amp; Fvese - Dark Subconscious</li>
+<li>attic/Rovastar &amp; Idiot24-7 - Balk Acid</li>
+<li>attic/Rovastar &amp; Idiot24-7 - Balk Acid (DMX madness)</li>
+<li>attic/Rovastar - A Million Miles from Earth</li>
+<li>attic/Rovastar - Cosmic Echoes 2</li>
+<li>attic/Rovastar - Explosive Minds</li>
+<li>attic/Rovastar - Forgotten Moon</li>
+<li>attic/Rovastar - Hallucinogenic Pyramids</li>
+<li>attic/Rovastar - Torrid Tales</li>
+<li>attic/Rozzor &amp; Aderrasi - Canon (DMX out)</li>
+<li>attic/Telek - Slow Shift Matrix (bb4.5)</li>
+<li>attic/Unchained - A Matter Of Taste (Remix)</li>
+<li>attic/Zylot - The Inner Workings of my New Computer</li>
+</ul>
+<h2 id="control-types-and-modes">Control types and modes</h2>
+<table>
+<thead>
+<tr>
+<th>Type (in the preset)</th>
+<th>What the hardware sends</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fader/pot</td>
+<td>absolute 0–127</td>
+</tr>
+<tr>
+<td>differential</td>
+<td>relative encoder: 1–63 = up by that many, 65–127 = down (127 = −1)</td>
+</tr>
+<tr>
+<td>button</td>
+<td>127 when pressed, 0 when released</td>
+</tr>
+<tr>
+<td>switch</td>
+<td>127 / 0 latching</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Mode (in the binding)</th>
+<th>Variable gets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>range</td>
+<td>0.0–1.0</td>
+</tr>
+<tr>
+<td>unbounded</td>
+<td>encoder steps added up, no limit (÷127)</td>
+</tr>
+<tr>
+<td>cyclic</td>
+<td>encoder steps wrapping around 0–1</td>
+</tr>
+<tr>
+<td>button</td>
+<td>1 while held / on, 0 otherwise</td>
+</tr>
+<tr>
+<td>switch</td>
+<td>toggles 0 ↔ 1 on each press</td>
+</tr>
+</tbody>
+</table><nav class="pager" aria-label="Previous and next"><a href="faq.html"><small>Previous</small>Questions and answers</a><a href="changelog.html" style="text-align:right"><small>Next</small>Changelog</a></nav></article>
+</div>
+</main>
+<footer><div class="wrap cols">
+  <div>
+    <a class="brand" href="../index.html" style="margin-bottom:10px"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+    <p>An independent, open-source port of the Milkymist One video synthesizer and its Flickernoise software, by the
+    Milkymist project (now <a style="display:inline" href="https://m-labs.hk/">M-Labs</a>), whose presets descend from Ryan Geiss's MilkDrop. GPL-3.0. Version 0.3.2.</p>
+    <p>"Milkymist" is a trademark of Sébastien Bourdeauducq. This project is not affiliated with or endorsed by M-Labs.</p>
+  </div>
+  <div><h4>Project</h4><a href="../how-it-works.html">How it works</a><a href="../history.html">History</a><a href="../credits.html">Credits</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">Source code</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/releases">Releases</a></div>
+  <div><h4>Docs</h4><a href="../docs/installation.html">Installation</a><a href="../docs/first-run.html">First run</a><a href="../docs/midi.html">MIDI</a><a href="../docs/writing-presets.html">Writing presets</a><a href="../docs/troubleshooting.html">Troubleshooting</a></div>
+  <div><h4>Original work</h4><a href="https://github.com/m-labs/flickernoise">Flickernoise</a><a href="https://github.com/m-labs/milkymist">Milkymist SoC</a><a href="https://m-labs.hk/misc/m1/">Milkymist One</a><a href="https://www.geisswerks.com/milkdrop/">MilkDrop</a></div>
+</div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

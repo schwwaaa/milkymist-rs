@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound input · milkymist-rs</title>
+<meta name="description" content="Choosing the input, setting the level, sound from other apps.">
+<meta property="og:title" content="Sound input · milkymist-rs">
+<meta property="og:description" content="Choosing the input, setting the level, sound from other apps.">
+<meta property="og:image" content="../assets/img/gallery/geiss-tornado.jpg">
+<link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cousine:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<canvas id="viz" aria-hidden="true"></canvas><div class="bgstill" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+  <nav aria-label="Main"><ul><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">GitHub</a></li></ul></nav>
+  <a class="keyhint" href="#" data-open="menu-help">F1 keys</a>
+  <div class="hud" aria-live="off" title="The visual behind this page, as MilkDrop shows its preset name (press N for the next)"><b id="hud-preset"></b><span id="hud-fps"></span></div>
+</div></header>
+<div class="menu" id="menu-help" hidden role="dialog" aria-label="Keys">
+  <h4>Keys on this site</h4>
+  <table><tr><td><kbd>F1</kbd> or <kbd>?</kbd></td><td>this help</td></tr><tr><td><kbd>L</kbd></td><td>load a page (↑ ↓ Enter)</td></tr><tr><td><kbd>N</kbd></td><td>next background visual</td></tr><tr><td><kbd>Esc</kbd></td><td>close</td></tr></table>
+  <p class="foot">The same letters MilkDrop used: F1 help, L load.</p>
+</div>
+<div class="menu" id="menu-load" hidden role="dialog" aria-label="Load a page"><h4>Load page</h4><ol><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="../docs/installation.html">Installation</a></li><li><a href="../docs/first-run.html">First run</a></li><li><a href="../docs/interface.html">The control window</a></li><li><a href="../docs/presets.html">Presets</a></li><li><a href="../docs/sound.html">Sound input</a></li><li><a href="../docs/output.html">Output and picture</a></li><li><a href="../docs/camera.html">Camera and pictures</a></li><li><a href="../docs/midi.html">MIDI</a></li><li><a href="../docs/osc.html">OSC</a></li><li><a href="../docs/dmx.html">DMX over Art-Net</a></li><li><a href="../docs/writing-presets.html">Writing presets</a></li><li><a href="../docs/troubleshooting.html">Troubleshooting</a></li><li><a href="../docs/faq.html">Questions and answers</a></li><li><a href="../docs/controls.html">Controls reference</a></li><li><a href="../docs/changelog.html">Changelog</a></li></ol><p class="foot">↑ ↓ to choose, Enter to open, Esc to close</p></div>
+<main>
+<div class="wrap docs">
+<aside class="side" aria-label="Documentation"><h4>Documentation</h4><a href="index.html">Overview</a><h4>Getting started</h4><a href="installation.html">Installation</a><a href="first-run.html">First run</a><h4>User guide</h4><a href="interface.html">The control window</a><a href="presets.html">Presets</a><a href="sound.html" aria-current="page">Sound input</a><a href="output.html">Output and picture</a><a href="camera.html">Camera and pictures</a><h4>Connecting</h4><a href="midi.html">MIDI</a><a href="osc.html">OSC</a><a href="dmx.html">DMX over Art-Net</a><h4>Creating</h4><a href="writing-presets.html">Writing presets</a><h4>Help</h4><a href="troubleshooting.html">Troubleshooting</a><a href="faq.html">Questions and answers</a><h4>Reference</h4><a href="controls.html">Controls reference</a><a href="changelog.html">Changelog</a><h4>Developers</h4><a href="guide.html">Building and developing</a><a href="engine.html">How the engine works</a><a href="live.html">The live app</a><a href="validation.html">Validation</a><a href="notice.html">Notice and licences</a>
+
+<h4>Source</h4><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/blob/HEAD/docs/manual/sound.md">Edit on GitHub</a></aside>
+<article class="doc"><h1 id="sound-input">Sound input</h1>
+<p>Sound drives everything: the presets read the <strong>bass</strong>, <strong>mid</strong> and <strong>treble</strong> levels of what's playing, and react to beats.</p>
+<h2 id="choose-the-input">Choose the input</h2>
+<ol>
+<li>Open the <strong>Inputs</strong> tab.</li>
+<li>Under <strong>Audio input</strong>, make sure <strong>Enabled</strong> is ticked.</li>
+<li>Choose the <strong>Device</strong>: the built-in microphone, your audio interface, or any other input your Mac lists.</li>
+<li>Play something. The <strong>bass / mid / treb</strong> meters in the left column should move.</li>
+</ol>
+<h2 id="set-the-level">Set the level</h2>
+<p>Move <strong>Gain</strong> until the bass meter swings well with the kick drum, without staying full. Gain goes from 0.1× to 8×. It can also be set by MIDI (CC 90) or OSC (<code>/mm/gain</code>).</p>
+<h2 id="sound-from-another-app">Sound from another app</h2>
+<p>To feed the visuals from Ableton Live, Spotify or any other app instead of a microphone, use a virtual audio device:</p>
+<ol>
+<li>Install <strong>BlackHole</strong> (free, from Existential Audio).</li>
+<li>In the other app (or in macOS sound settings), send the output to <strong>BlackHole</strong>. To hear it too, create a <em>Multi-Output Device</em> in <strong>Audio MIDI Setup</strong> that includes both your speakers and BlackHole.</li>
+<li>In milkymist-rs, choose <strong>BlackHole</strong> as the audio input device.</li>
+</ol>
+<h2 id="no-sound">No sound</h2>
+<p>Without any input, presets still run on a silent clock; many look calm or still. If the meters don't move:</p>
+<ul>
+<li>Check <strong>System Settings → Privacy &amp; Security → Microphone</strong>: Milkymist RS (or Terminal, if you started it from Terminal) must be allowed.</li>
+<li>Check the device and the gain in the Inputs tab.</li>
+</ul>
+<h2 id="how-the-levels-are-measured">How the levels are measured</h2>
+<p>Like the original, the app takes the sound in blocks of 2,000 samples (1/24 of a second at 48 kHz). It mixes the two channels, filters them into three bands (bass, mid, treble) with the original's filters, and measures the energy in each band. With music at a normal level, the values sit around 1, and a kick drum pushes <code>bass</code> well above it. The <code>_att</code> versions (<code>bass_att</code>, <code>mid_att</code>, <code>treb_att</code>) are smoothed: each frame they move 40 % of the way toward the new level, so they change more slowly. Presets use both.</p><nav class="pager" aria-label="Previous and next"><a href="presets.html"><small>Previous</small>Presets</a><a href="output.html" style="text-align:right"><small>Next</small>Output and picture</a></nav></article>
+</div>
+</main>
+<footer><div class="wrap cols">
+  <div>
+    <a class="brand" href="../index.html" style="margin-bottom:10px"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+    <p>An independent, open-source port of the Milkymist One video synthesizer and its Flickernoise software, by the
+    Milkymist project (now <a style="display:inline" href="https://m-labs.hk/">M-Labs</a>), whose presets descend from Ryan Geiss's MilkDrop. GPL-3.0. Version 0.3.2.</p>
+    <p>"Milkymist" is a trademark of Sébastien Bourdeauducq. This project is not affiliated with or endorsed by M-Labs.</p>
+  </div>
+  <div><h4>Project</h4><a href="../how-it-works.html">How it works</a><a href="../history.html">History</a><a href="../credits.html">Credits</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">Source code</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/releases">Releases</a></div>
+  <div><h4>Docs</h4><a href="../docs/installation.html">Installation</a><a href="../docs/first-run.html">First run</a><a href="../docs/midi.html">MIDI</a><a href="../docs/writing-presets.html">Writing presets</a><a href="../docs/troubleshooting.html">Troubleshooting</a></div>
+  <div><h4>Original work</h4><a href="https://github.com/m-labs/flickernoise">Flickernoise</a><a href="https://github.com/m-labs/milkymist">Milkymist SoC</a><a href="https://m-labs.hk/misc/m1/">Milkymist One</a><a href="https://www.geisswerks.com/milkdrop/">MilkDrop</a></div>
+</div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

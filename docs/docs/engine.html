@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the engine works · milkymist-rs</title>
+<meta name="description" content="One frame step by step, every fidelity rule, smooth mode and 10-bit colour.">
+<meta property="og:title" content="How the engine works · milkymist-rs">
+<meta property="og:description" content="One frame step by step, every fidelity rule, smooth mode and 10-bit colour.">
+<meta property="og:image" content="../assets/img/gallery/geiss-tornado.jpg">
+<link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cousine:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<canvas id="viz" aria-hidden="true"></canvas><div class="bgstill" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+  <nav aria-label="Main"><ul><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">GitHub</a></li></ul></nav>
+  <a class="keyhint" href="#" data-open="menu-help">F1 keys</a>
+  <div class="hud" aria-live="off" title="The visual behind this page, as MilkDrop shows its preset name (press N for the next)"><b id="hud-preset"></b><span id="hud-fps"></span></div>
+</div></header>
+<div class="menu" id="menu-help" hidden role="dialog" aria-label="Keys">
+  <h4>Keys on this site</h4>
+  <table><tr><td><kbd>F1</kbd> or <kbd>?</kbd></td><td>this help</td></tr><tr><td><kbd>L</kbd></td><td>load a page (↑ ↓ Enter)</td></tr><tr><td><kbd>N</kbd></td><td>next background visual</td></tr><tr><td><kbd>Esc</kbd></td><td>close</td></tr></table>
+  <p class="foot">The same letters MilkDrop used: F1 help, L load.</p>
+</div>
+<div class="menu" id="menu-load" hidden role="dialog" aria-label="Load a page"><h4>Load page</h4><ol><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="../docs/installation.html">Installation</a></li><li><a href="../docs/first-run.html">First run</a></li><li><a href="../docs/interface.html">The control window</a></li><li><a href="../docs/presets.html">Presets</a></li><li><a href="../docs/sound.html">Sound input</a></li><li><a href="../docs/output.html">Output and picture</a></li><li><a href="../docs/camera.html">Camera and pictures</a></li><li><a href="../docs/midi.html">MIDI</a></li><li><a href="../docs/osc.html">OSC</a></li><li><a href="../docs/dmx.html">DMX over Art-Net</a></li><li><a href="../docs/writing-presets.html">Writing presets</a></li><li><a href="../docs/troubleshooting.html">Troubleshooting</a></li><li><a href="../docs/faq.html">Questions and answers</a></li><li><a href="../docs/controls.html">Controls reference</a></li><li><a href="../docs/changelog.html">Changelog</a></li></ol><p class="foot">↑ ↓ to choose, Enter to open, Esc to close</p></div>
+<main>
+<div class="wrap docs">
+<aside class="side" aria-label="Documentation"><h4>Documentation</h4><a href="index.html">Overview</a><h4>Getting started</h4><a href="installation.html">Installation</a><a href="first-run.html">First run</a><h4>User guide</h4><a href="interface.html">The control window</a><a href="presets.html">Presets</a><a href="sound.html">Sound input</a><a href="output.html">Output and picture</a><a href="camera.html">Camera and pictures</a><h4>Connecting</h4><a href="midi.html">MIDI</a><a href="osc.html">OSC</a><a href="dmx.html">DMX over Art-Net</a><h4>Creating</h4><a href="writing-presets.html">Writing presets</a><h4>Help</h4><a href="troubleshooting.html">Troubleshooting</a><a href="faq.html">Questions and answers</a><h4>Reference</h4><a href="controls.html">Controls reference</a><a href="changelog.html">Changelog</a><h4>Developers</h4><a href="guide.html">Building and developing</a><a href="engine.html" aria-current="page">How the engine works</a><a href="live.html">The live app</a><a href="validation.html">Validation</a><a href="notice.html">Notice and licences</a>
+
+<h4>Source</h4><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/blob/HEAD/docs/ENGINE.md">Edit on GitHub</a></aside>
+<article class="doc"><h1 id="how-the-engine-works">How the engine works</h1>
+<p>This explains the Milkymist frame pipeline, how this port reproduces it, and
+every place it had to make an assumption. Read it before changing
+<code>tmu.rs</code>, <code>pixel.rs</code>, <code>overlay.rs</code> or the shaders.</p>
+<h2 id="the-core-idea-a-feedback-loop">The core idea: a feedback loop</h2>
+<p>Each frame starts from <strong>the previous frame's image</strong>. That image is
+resampled through a slightly distorted grid (zoomed, rotated, warped),
+darkened a little, and then the waveform and a few shapes are drawn on top.
+The result becomes the input to the next frame.</p>
+<p>Anything drawn once is therefore carried, stretched and faded by every later
+frame. The trails, tunnels and smoke are just a waveform seen through many
+iterations of a warp. Two consequences follow:</p>
+<ol>
+<li><strong>Small numeric differences compound.</strong> A rounding difference of one
+   colour level in one frame is resampled into neighbours 24 times per
+   second. That is why this port copies the hardware's integer arithmetic
+   instead of using floats.</li>
+<li><strong>Resolution changes the look.</strong> Every resample blurs by a fraction of a
+   texel. At 512² that blur is coarse and smoky; at 2048² it is a quarter as
+   wide, so images stay crisp. Same equations, different picture.</li>
+</ol>
+<h2 id="one-frame-step-by-step">One frame, step by step</h2>
+<p>Timing is set by audio: 2,000 samples at 48 kHz = 1/24 s = one frame.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Where (original)</th>
+<th>Where (here)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Band energies <code>bass/mid/treb</code> and smoothed <code>*_att</code></td>
+<td><code>analyzer.c</code>, <code>sampler.c</code></td>
+<td><code>mm_audio::Analyzer</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Reset built-ins to initial values, write audio/time</td>
+<td><code>eval.c</code></td>
+<td><code>Program::eval_frame</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Per-frame equations, once</td>
+<td>PFPU</td>
+<td><code>Program::eval_frame</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Per-vertex equations + built-in warp, 33×33 points</td>
+<td>PFPU + <code>finish-pvv.fnp</code></td>
+<td><code>Program::eval_mesh</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>decay</code> → integer brightness 0–63 with error diffusion</td>
+<td><code>raster.c</code></td>
+<td><code>Planner::plan</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Warp + darken previous image into new image</td>
+<td>TMU</td>
+<td><code>tmu.wgsl</code> (warp job)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Draw motion vectors, borders, waveform</td>
+<td>CPU, <code>line.c</code></td>
+<td><code>overlay.rs</code> → <code>overlay.wgsl</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Camera field, then images, added into the new image</td>
+<td>TMU</td>
+<td><code>tmu.wgsl</code> (layer jobs)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Stretch to screen; video echo on top</td>
+<td>TMU</td>
+<td><code>tmu.wgsl</code> (stretch, echo jobs)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-texture-mapping-unit-tmu">The texture mapping unit (TMU)</h2>
+<p>One hardware block does steps 6 and 8. Given a grid of rectangles and the
+<strong>source</strong> coordinate of every grid corner, it fills each destination pixel:</p>
+<ol>
+<li><strong>Interpolate.</strong> Within a rectangle, the corner coordinates are
+   interpolated down the left and right edges, then across the row. The
+   hardware does this with a stepping counter that adds <code>Δ/size</code> per pixel
+   and carries the remainder (a DDA). <code>tmu::dda</code> computes the counter's value
+   after <code>n</code> steps in closed form, so each GPU thread can work alone. A test
+   compares it with a cycle-by-cycle model of the Verilog.</li>
+</ol>
+<p>This is <strong>bilinear interpolation of the grid</strong>. A GPU drawing two triangles
+   per rectangle would interpolate linearly per triangle and leave a diagonal
+   crease in every cell. That's why the warp is a compute shader, not a
+   triangle mesh.</p>
+<ol start="2">
+<li>
+<p><strong>Wrap, then clamp.</strong> Coordinates are fixed point with 6 fractional bits
+   (1/64 texel). With <code>bTexWrap</code> they are ANDed with <code>size·64 − 1</code>. Then
+   anything negative becomes 0, and anything beyond <code>(size−1)·64</code> becomes
+   exactly that. Side effect: the last row and column never blend with a
+   neighbour (fraction forced to 0), so reads past the edge always have
+   weight 0.</p>
+</li>
+<li>
+<p><strong>Filter.</strong> Four texels, weights <code>(64−fx)(64−fy)</code>, <code>fx(64−fy)</code>,
+   <code>(64−fx)fy</code>, <code>fx·fy</code>. The sum is divided by 4096 with round-half-to-even.</p>
+</li>
+<li>
+<p><strong>Darken.</strong> <code>c' = floor(c·(b+1)/64)</code> per channel. At <code>b = 62</code>, every lit
+   channel loses <strong>at least one</strong> level per frame (<code>floor(1·63/64) = 0</code>).
+   With only 32 red levels, dim trails die within ~30 frames. Float
+   pipelines never do this; it is a large part of the Milkymist look.</p>
+</li>
+<li>
+<p><strong>Blend.</strong> <code>round_half_even((src·(a+1) + dst·(63−a)) / 64)</code>, or
+   additive <code>src·(a+1) + dst·64</code> with saturation.</p>
+</li>
+</ol>
+<p><code>pixel.rs</code> and <code>tmu.rs</code> are the readable definitions; <code>shaders/tmu.wgsl</code> is
+the same code for the GPU. <code>tests/gpu_matches_cpu.rs</code> keeps them identical.</p>
+<h2 id="the-overlay">The overlay</h2>
+<p>Waves, borders and motion-vector dots were drawn by the CPU with GD's thick
+Bresenham line (<code>line.c</code>) using 6-bit alpha. Thick or overlapping lines
+blend the same pixel more than once, and that is visible. <code>overlay.rs</code>
+records the shapes the original drew, in order; the CPU reference
+rasterizes them with the original algorithms, the GPU draws the same
+pixels in parallel (see "Overlay pass" below). Only wave modes 2–6 were
+implemented on the Milkymist; modes 0, 1, 7 and 8 draw nothing, as on the
+device.</p>
+<h2 id="camera-and-image-layers">Camera and image layers</h2>
+<p>After the overlay, <code>raster.c</code> adds up to three pictures into the new
+feedback image with the TMU in <strong>additive</strong> mode (<code>src·(a+1) + dst·64</code>,
+saturating), alpha <code>64·value − 1</code> clamped to 63:</p>
+<ul>
+<li><strong>Camera</strong> (<code>video_a</code>): one 720×288 PAL field stretched over the whole
+  square image. The capture hardware converted YCbCr → RGB and then
+  <strong>truncated</strong> to RGB565 (<code>bt656cap_colorspace.v</code>). Stand-in pictures are
+  bilinearly resized to 720×288 and truncated the same way.</li>
+<li><strong>Images</strong> (<code>image1_*</code>, <code>image2_*</code>): <code>image_index</code> picks a file from the
+  patch's list; it is centred at <code>(image_x, image_y)·texsize</code>, sized
+  <code>width·zoom × height·zoom·4/3</code> (the 4/3 undoes the 4:3 screen stretch).
+  Files were converted with <strong>Floyd–Steinberg</strong> dithering
+  (<code>pixbuf/dither.c</code>, ported exactly in <code>images.rs</code>); alpha was ignored.</li>
+</ul>
+<p>Because these layers are added every frame, their content accumulates in
+the feedback loop. A dark scene with a bright subject is what the camera
+patches expect.</p>
+<h2 id="pfpu-arithmetic">PFPU arithmetic</h2>
+<p>The co-processor that ran patch equations was not IEEE-754:</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Hardware behaviour</th>
+<th>Here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>+ −</code></td>
+<td>one guard digit, truncate</td>
+<td>exact sum truncated toward zero (see Assumptions)</td>
+</tr>
+<tr>
+<td><code>×</code></td>
+<td>24×24-bit product, truncate</td>
+<td>exact product truncated toward zero</td>
+</tr>
+<tr>
+<td>denormals</td>
+<td>any zero exponent = 0</td>
+<td>flushed on every float op</td>
+</tr>
+<tr>
+<td><code>sin cos</code></td>
+<td>angle × 8192/2π, truncate to int, 2,048-entry quarter-wave ROM</td>
+<td>identical, ROM copied verbatim</td>
+</tr>
+<tr>
+<td><code>a/b</code></td>
+<td><code>tsign(a,b) · invsqrt(|b|)²</code></td>
+<td>identical</td>
+</tr>
+<tr>
+<td><code>invsqrt</code></td>
+<td>Quake magic number + 2 Newton steps</td>
+<td>identical</td>
+</tr>
+<tr>
+<td><code>sqrt(x)</code></td>
+<td><code>x · invsqrt(x)</code></td>
+<td>identical</td>
+</tr>
+<tr>
+<td><code>above</code>, <code>equal</code>, <code>if</code></td>
+<td>bitwise sign-magnitude compare / bit equality / "register ≠ 0"</td>
+<td>identical</td>
+</tr>
+</tbody>
+</table>
+<p><code>--math ieee</code> switches all of this off for comparison.</p>
+<h2 id="resolution-scaling">Resolution scaling</h2>
+<p><code>texsize</code> other than 512 changes only what is measured in pixels:
+line thickness, dot length, the 30-pixel border cap and the 20-pixel wave
+amplitude of modes 4/6, all × <code>texsize/512</code>. The grid stays 32×32 (its
+cells just get bigger), and all equations are unchanged.</p>
+<h3 id="hd-softening-soften-render-hd-softening">HD softening (<code>--soften</code>, Render → "HD softening")</h3>
+<p>Why higher resolutions look <em>different</em>, not just sharper: every frame the
+warp resamples the feedback image with bilinear filtering, which blurs it
+by a fraction of <strong>one texel</strong>. Over the ~50 frames a trail survives, that
+blur adds up. At 512² a texel is 1/512 of the screen; at 2048² it is
+1/2048, so the accumulated blur is four times smaller and trails look
+crisper and more contrasty than the original.</p>
+<p>Softening adds the missing blur back. Bilinear resampling at a random
+sub-texel offset blurs with variance ≈ 1/6 texel². To look like 512, a
+2048² image (scale <code>S = 4</code>) needs the blur of one 512-texel, i.e. variance
+<code>S²/6</code> in its own texels, of which it already gets <code>1/6</code>. The extra blur is
+a Gaussian with</p>
+<pre><code class="language-text">σ² = (S² − 1) / 6   texels²
+</code></pre>
+<p>applied once per frame, as two passes (horizontal then vertical) with
+integer weights that sum to 256 and round half-to-even, so the result stays
+on the pixel grid (RGB565 or 10-bit) and GPU and CPU stay bit-identical
+(<code>plan::soften_kernel</code>, <code>shaders/blur.wgsl</code>, test <code>hd_softening_matches</code>).</p>
+<h3 id="output-aspect-aspect-render-aspect">Output aspect (<code>--aspect</code>, Render → "Aspect")</h3>
+<p>The feedback image is square; the original stretched it onto a 4:3 VGA
+screen. Three modes:</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>What happens</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stretch</code> (default)</td>
+<td>Square image fills the output, whatever its shape</td>
+<td>Authentic on 4:3; distorted on 16:9</td>
+</tr>
+<tr>
+<td><code>fit</code></td>
+<td>A 4:3 picture centred, black bars left/right</td>
+<td>16:9 projector, original proportions</td>
+</tr>
+<tr>
+<td><code>fill</code></td>
+<td>The 4:3 picture is cropped top/bottom to fill the width</td>
+<td>16:9, no bars, loses some top/bottom</td>
+</tr>
+</tbody>
+</table>
+<p>Only the four corners of the final screen-stretch job change; nothing else
+in the pipeline knows about the output shape.</p>
+<h3 id="ab-compare-render-ab-compare">A/B compare (Render → "A/B compare")</h3>
+<p>The app runs a second engine at 512² on the same patch and audio, and the
+presenter shows its left half next to the high-resolution right half.</p>
+<h2 id="overlay-pass-waveforms-borders-motion-vectors">Overlay pass (waveforms, borders, motion vectors)</h2>
+<p><code>overlay.rs</code> turns the preset's waveform, borders and motion vectors into
+a short list of <strong>shapes</strong> — lines (thick, dashed, dotted), horizontal
+spans and rectangles — each with a colour, alpha and blend mode, in
+drawing order (<code>build_overlay</code>). <code>rasterize</code> turns them into pixels
+exactly as <code>line.c</code> did (the CPU reference).</p>
+<p>The GPU draws the same shapes without the CPU ever listing pixels, which
+matters at 4K: Slow Shift Matrix at 4096² is 3.2 million pixel writes per
+frame — 6.5 ms of CPU work before 0.3.0, now 31 shapes.</p>
+<ol>
+<li><strong>Closed form of Bresenham.</strong> A line's pixel <code>i</code> steps along its long
+   axis by 1 and along its short axis by <code>⌊(2·short·i + long) / (2·long)⌋</code>,
+   the same pixels the step-by-step algorithm visits (checked against it
+   by brute force). Dashes: pixel <code>i</code> is on if <code>⌊(i+1)/dash⌋</code> is even.
+   So any pixel can ask "does shape <em>s</em> cover me?" with a few integer
+   operations (<code>shape_covers</code>, <code>covers()</code> in <code>overlay.wgsl</code>).</li>
+<li><strong>Tiles.</strong> The CPU sorts shapes into 16×16-pixel tiles by bounding box
+   (<code>bin_shapes</code>, keeping drawing order). The GPU runs one workgroup per
+   tile that has shapes; each pixel walks its tile's list in order and
+   blends every shape that covers it — the same order the original drew.</li>
+<li><strong>Proof.</strong> Test <code>gpu_shapes_match_the_reference_pixel_for_pixel</code>
+   (4,000 random shapes) and all GPU-vs-CPU preset tests are bit-identical.</li>
+</ol>
+<h2 id="smooth-mode-60-fps-and-10-bit-colour">Smooth mode: 60 fps (and 10-bit colour)</h2>
+<p>The original drew 24 frames per second, and every preset describes its
+motion <strong>per frame</strong>. On a 60 Hz display 24 fps judders (frames are shown
+for 3, 2, 3, 2… refreshes). Rendering the feedback loop 60 times a second
+would not fix it faithfully: the waveform is stamped into the feedback
+once per frame (dots would become streaks), each resample blurs a little
+(2.5× the resamples = blurrier), and the hardware's rounding fade happens
+per frame. So smooth mode leaves the loop alone and adds frames in between.</p>
+<p><strong>The loop runs as designed, 24 times a second.</strong> Each <em>tick</em> runs the
+equations, warps, darkens, stamps the overlay and image/camera layers, and
+composes the screen — <code>GpuEngine::render</code>, unchanged.</p>
+<p><strong>Frames in between are views.</strong> At a point <code>t</code> between two ticks (0 = the
+last one drawn, 1 = the next), <code>GpuEngine::render_between</code> warps the
+current feedback image along the <em>next</em> tick's mesh scaled by <code>t</code>, darkens
+it by <code>decay^t</code> into a scratch image, and composes the screen from that
+(echo, OSD). The mesh is "where each point copies from"; its offset from
+the neutral grid is the motion, so <code>t</code> of the motion is
+<code>grid + t·(mesh − grid)</code> (<code>smooth::scale_mesh</code>). At <code>t = 1</code> this is
+<em>exactly</em> the next tick's warp — test <code>in_between_at_t1_is_the_next_frame</code>
+checks it bit for bit — so motion flows into the next real frame without
+a jump. Nothing is fed back, so nothing drifts or accumulates. The price
+is one tick (42 ms) of latency: the next tick's warp must be known before
+the frames leading up to it are shown.</p>
+<p><strong>Clock.</strong> In smooth mode the display paces the loop (vertical sync), and
+ticks come from a 24 Hz clock measured in real time; audio is collected
+into a 2,000-sample window that each tick analyses (the original analysed
+every block from scratch, so the levels are the same). <code>render.fps</code> caps
+the rate (default 60; 0 = whatever the display does).</p>
+<p><strong>10-bit colour (<code>Depth::Deep30</code>).</strong> At 4K the RGB565 steps (32 levels of
+red and blue) band visibly. Smooth mode stores 10 bits per channel in the
+same 32-bit words (<code>pixel.rs</code>): every TMU, blend and overlay operation is
+the same formula at a different bit depth, selected by a shader constant
+(<code>override DEEP</code> in <code>pixel.wgsl</code>).</p>
+<p>The decay needed care. The hardware computes <code>(B·c) &gt;&gt; 6</code>, <em>rounding
+down</em>: on top of the multiplication it removes <code>frac(B·c/64)</code> of a level
+every frame — almost a whole level for dim pixels. That extra fade is
+part of how presets look (it is what clears faint trails; Tornado's decay
+of 0.995 alone would keep them ~20× longer). With 10 bits that rounding
+would mostly disappear, so Deep30 adds back its <strong>average</strong>: for the
+pixel's position between two hardware levels and the hardware's two
+possible multipliers (error diffusion picks <code>B</code> or <code>B+1</code>), the expected
+loss is computed in integers and subtracted, then the result is rounded
+up or down at random in proportion to the remainder so it is right on
+average too (<code>pixel::hw_floor_loss</code>, same code in <code>tmu.wgsl</code>, GPU = CPU
+bit for bit in <code>deep_format_matches</code>). In between frames get <code>t</code> of it.</p>
+<p><strong>How close is it?</strong> <code>cargo run --release -p mm-live --example
+smooth_check</code> runs every preset 4 s both ways and compares the final
+pictures. Over the 63 bundled presets the median difference is 0.6/255
+per channel. Of the 30 that are not nearly black at that moment, smooth
+is a median 5 % brighter, 22 within −3 % to +10 %, the brightest +32 %
+(Rovastar &amp; Idiot24-7 – Balk Acid: its very dim areas keep a faint tail
+that RGB565 cannot hold). Feedback is chaotic, so the pictures are never
+pixel-identical; shapes, motion and colour match. It writes side-by-side
+pictures and the in-between frames to <code>smooth-check/</code>.</p>
+<h2 id="on-screen-display-osd">On-screen display (OSD)</h2>
+<p>A port of <code>osd.c</code>. The text box is a 600×82 RGB565 picture with rounded
+corners (scaled with the output height). It is drawn onto the screen as a
+TMU job with <strong>chroma key</strong> <code>0x001f</code>: texels of exactly that colour are
+skipped, which is how the original cut out the box corners. Timing per
+frame: alpha +4 until 40 (of 63), held for 90 frames, then −1 to 0. The font
+is DejaVu Sans (the original used Bitstream Vera, which DejaVu is derived
+from).</p>
+<h2 id="assumptions">Assumptions</h2>
+<p>Places where the sources leave behaviour unspecified, and what we chose:</p>
+<ol>
+<li><strong>PFPU add/sub rounding.</strong> Modelled as exact result truncated toward
+   zero. The real adder keeps one guard digit, which can differ in the last
+   bit for operands with very different exponents.</li>
+<li><strong>PFPU <code>i2f</code> rounding</strong> assumed to truncate; <strong><code>f2i</code> overflow</strong> saturates.</li>
+<li><strong>Texture coordinate width.</strong> Grid corners are sign-extended to the TMU's
+   coordinate width (18 bits at ≤ 2047 px, plus one bit per doubling above).
+   This only matters for coordinates more than ~4 images away.</li>
+<li><strong>C undefined behaviour.</strong> Negative or NaN floats converted to unsigned
+   (border size, wave alpha, colours) become 0. A negative motion-vector
+   alpha wraps to "opaque", because that conversion goes through a signed
+   <code>int</code> and is well-defined.</li>
+<li><strong>Wave alpha factor above 2048.</strong> The original table stops at 2048; larger
+   sizes reuse the 2048 factor.</li>
+<li><strong>Feedback starts black,</strong> like the device.</li>
+<li><strong>Image selection timing.</strong> The original picked each frame's image from a
+   recycled frame descriptor, so an <code>image_index</code> change showed up a few
+   frames late. We apply it in the same frame.</li>
+<li><strong>JPEG decoding</strong> uses the pure-Rust <code>jpeg-decoder</code> crate instead of
+   libjpeg; pixel values may differ by one level before dithering.</li>
+<li><strong>Image sizes above 512</strong> scale with <code>texsize/512</code>, like line widths.
+   Images more than 8× the feedback size are skipped (the hardware's
+   rectangle size registers could not express them either).</li>
+</ol>
+<h2 id="extending">Extending</h2>
+<ul>
+<li><strong>New pixel rule:</strong> write it in <code>pixel.rs</code> first with a unit test, then in
+  the shader, then run <code>cargo test -p mm-engine --release</code>.</li>
+<li><strong>New TMU use (video, images):</strong> build a <code>TmuJob</code> (see <code>cpu.rs</code> and
+  <code>gpu.rs</code>); the shader is already general (offsets, alpha, additive).</li>
+<li><strong>New overlay shape:</strong> add it to <code>Shape</code> in <code>overlay.rs</code> with its
+  reference rasterization, a closed-form "covers this pixel?" in
+  <code>shape_covers</code> and <code>overlay.wgsl</code>, and extend the random-shape test.</li>
+</ul><nav class="pager" aria-label="Previous and next"><a href="guide.html"><small>Previous</small>Building and developing</a><a href="live.html" style="text-align:right"><small>Next</small>The live app</a></nav></article>
+</div>
+</main>
+<footer><div class="wrap cols">
+  <div>
+    <a class="brand" href="../index.html" style="margin-bottom:10px"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+    <p>An independent, open-source port of the Milkymist One video synthesizer and its Flickernoise software, by the
+    Milkymist project (now <a style="display:inline" href="https://m-labs.hk/">M-Labs</a>), whose presets descend from Ryan Geiss's MilkDrop. GPL-3.0. Version 0.3.2.</p>
+    <p>"Milkymist" is a trademark of Sébastien Bourdeauducq. This project is not affiliated with or endorsed by M-Labs.</p>
+  </div>
+  <div><h4>Project</h4><a href="../how-it-works.html">How it works</a><a href="../history.html">History</a><a href="../credits.html">Credits</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">Source code</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/releases">Releases</a></div>
+  <div><h4>Docs</h4><a href="../docs/installation.html">Installation</a><a href="../docs/first-run.html">First run</a><a href="../docs/midi.html">MIDI</a><a href="../docs/writing-presets.html">Writing presets</a><a href="../docs/troubleshooting.html">Troubleshooting</a></div>
+  <div><h4>Original work</h4><a href="https://github.com/m-labs/flickernoise">Flickernoise</a><a href="https://github.com/m-labs/milkymist">Milkymist SoC</a><a href="https://m-labs.hk/misc/m1/">Milkymist One</a><a href="https://www.geisswerks.com/milkdrop/">MilkDrop</a></div>
+</div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

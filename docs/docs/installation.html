@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installation · milkymist-rs</title>
+<meta name="description" content="Download the app from Releases, or build it from source on the command line.">
+<meta property="og:title" content="Installation · milkymist-rs">
+<meta property="og:description" content="Download the app from Releases, or build it from source on the command line.">
+<meta property="og:image" content="../assets/img/gallery/geiss-tornado.jpg">
+<link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cousine:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<canvas id="viz" aria-hidden="true"></canvas><div class="bgstill" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+  <nav aria-label="Main"><ul><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">GitHub</a></li></ul></nav>
+  <a class="keyhint" href="#" data-open="menu-help">F1 keys</a>
+  <div class="hud" aria-live="off" title="The visual behind this page, as MilkDrop shows its preset name (press N for the next)"><b id="hud-preset"></b><span id="hud-fps"></span></div>
+</div></header>
+<div class="menu" id="menu-help" hidden role="dialog" aria-label="Keys">
+  <h4>Keys on this site</h4>
+  <table><tr><td><kbd>F1</kbd> or <kbd>?</kbd></td><td>this help</td></tr><tr><td><kbd>L</kbd></td><td>load a page (↑ ↓ Enter)</td></tr><tr><td><kbd>N</kbd></td><td>next background visual</td></tr><tr><td><kbd>Esc</kbd></td><td>close</td></tr></table>
+  <p class="foot">The same letters MilkDrop used: F1 help, L load.</p>
+</div>
+<div class="menu" id="menu-load" hidden role="dialog" aria-label="Load a page"><h4>Load page</h4><ol><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="../docs/installation.html">Installation</a></li><li><a href="../docs/first-run.html">First run</a></li><li><a href="../docs/interface.html">The control window</a></li><li><a href="../docs/presets.html">Presets</a></li><li><a href="../docs/sound.html">Sound input</a></li><li><a href="../docs/output.html">Output and picture</a></li><li><a href="../docs/camera.html">Camera and pictures</a></li><li><a href="../docs/midi.html">MIDI</a></li><li><a href="../docs/osc.html">OSC</a></li><li><a href="../docs/dmx.html">DMX over Art-Net</a></li><li><a href="../docs/writing-presets.html">Writing presets</a></li><li><a href="../docs/troubleshooting.html">Troubleshooting</a></li><li><a href="../docs/faq.html">Questions and answers</a></li><li><a href="../docs/controls.html">Controls reference</a></li><li><a href="../docs/changelog.html">Changelog</a></li></ol><p class="foot">↑ ↓ to choose, Enter to open, Esc to close</p></div>
+<main>
+<div class="wrap docs">
+<aside class="side" aria-label="Documentation"><h4>Documentation</h4><a href="index.html">Overview</a><h4>Getting started</h4><a href="installation.html" aria-current="page">Installation</a><a href="first-run.html">First run</a><h4>User guide</h4><a href="interface.html">The control window</a><a href="presets.html">Presets</a><a href="sound.html">Sound input</a><a href="output.html">Output and picture</a><a href="camera.html">Camera and pictures</a><h4>Connecting</h4><a href="midi.html">MIDI</a><a href="osc.html">OSC</a><a href="dmx.html">DMX over Art-Net</a><h4>Creating</h4><a href="writing-presets.html">Writing presets</a><h4>Help</h4><a href="troubleshooting.html">Troubleshooting</a><a href="faq.html">Questions and answers</a><h4>Reference</h4><a href="controls.html">Controls reference</a><a href="changelog.html">Changelog</a><h4>Developers</h4><a href="guide.html">Building and developing</a><a href="engine.html">How the engine works</a><a href="live.html">The live app</a><a href="validation.html">Validation</a><a href="notice.html">Notice and licences</a>
+
+<h4>Source</h4><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/blob/HEAD/docs/manual/installation.md">Edit on GitHub</a></aside>
+<article class="doc"><h1 id="installation">Installation</h1>
+<p>There are two ways to install milkymist-rs:</p>
+<ul>
+<li><strong>Download the app</strong> from the project's Releases page. This is quickest: no programming tools needed.</li>
+<li><strong>Build it from source</strong> on the command line. Use this for the newest code, or to change it.</li>
+</ul>
+<h2 id="what-you-need">What you need</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Computer</td>
+<td>A Mac with Apple Silicon (M1 or newer)</td>
+</tr>
+<tr>
+<td>System</td>
+<td>macOS 11 Big Sur or newer</td>
+</tr>
+<tr>
+<td>Sound</td>
+<td>Any input your Mac sees: built-in microphone, an audio interface, or a virtual device such as BlackHole</td>
+</tr>
+<tr>
+<td>Optional</td>
+<td>A MIDI controller, a camera, a projector or second display</td>
+</tr>
+</tbody>
+</table>
+<p>Linux builds from source and passes all tests, without the live camera. Windows is not tested.</p>
+<h2 id="option-1-download-the-app">Option 1: download the app</h2>
+<ol>
+<li>Open the project's <strong>Releases</strong> page on GitHub (the <em>Releases</em> link on the right of the repository's main page).</li>
+<li>Under the newest version, in <strong>Assets</strong>, download the file ending in <code>.dmg</code>, for example <code>Milkymist.RS_0.3.2_aarch64.dmg</code>.</li>
+<li>Double-click the downloaded <code>.dmg</code>. A window opens with <strong>Milkymist RS</strong>.</li>
+<li>Drag <strong>Milkymist RS</strong> onto the <strong>Applications</strong> folder in that window.</li>
+<li>Eject the disk image (the ⏏ button next to it in Finder's sidebar).</li>
+</ol>
+<h3 id="opening-it-the-first-time">Opening it the first time</h3>
+<p>The app is not notarized by Apple yet. The first time you open it, macOS refuses with a message such as "Apple could not verify Milkymist RS is free of malware". To allow it, once:</p>
+<ol>
+<li>Open <strong>Applications</strong> and double-click <strong>Milkymist RS</strong>. Click <strong>Done</strong> in the warning.</li>
+<li>Open <strong>System Settings → Privacy &amp; Security</strong>.</li>
+<li>Scroll down to the message about Milkymist RS and click <strong>Open Anyway</strong>.</li>
+<li>Confirm with your password or Touch ID, then click <strong>Open</strong>.</li>
+</ol>
+<p>From then on it opens like any other app.</p>
+<h3 id="permissions">Permissions</h3>
+<p>macOS asks for these the first time they're needed. Click <strong>Allow</strong>:</p>
+<ul>
+<li><strong>Microphone</strong>, when the app starts: it listens to the sound input to drive the visuals.</li>
+<li><strong>Camera</strong>, the first time you choose <em>Inputs → Video input → Camera</em>.</li>
+<li><strong>Incoming network connections</strong>, the first time OSC or Art-Net is used from another computer.</li>
+</ul>
+<p>If you clicked <em>Don't Allow</em> by mistake, change it in <strong>System Settings → Privacy &amp; Security → Microphone</strong> (or <strong>Camera</strong>) and restart the app.</p>
+<h2 id="option-2-build-from-source-command-line">Option 2: build from source (command line)</h2>
+<p>All commands are typed in the <strong>Terminal</strong> app (Applications → Utilities → Terminal), one at a time.</p>
+<ol>
+<li><strong>Install Apple's command line tools.</strong> A window appears; click <strong>Install</strong>. Skip this if you've done it before.</li>
+</ol>
+<p><code>bash
+   xcode-select --install</code></p>
+<ol start="2">
+<li><strong>Install Rust.</strong> Press Enter to accept the defaults, then close Terminal and open a new window.</li>
+</ol>
+<p><code>bash
+   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code></p>
+<p>Check it: <code>cargo --version</code> should print <code>cargo 1.85.0</code> or newer.</p>
+<ol start="3">
+<li><strong>Download the code</strong> into a folder called <code>milkymist-rs</code> in your home folder:</li>
+</ol>
+<p><code>bash
+   git clone https://github.com/YOUR-ACCOUNT/milkymist-rs.git ~/milkymist-rs</code></p>
+<ol start="4">
+<li><strong>Go into that folder:</strong></li>
+</ol>
+<p><code>bash
+   cd ~/milkymist-rs</code></p>
+<ol start="5">
+<li><strong>Build and start the app.</strong> The first build downloads and compiles everything and takes 10–15 minutes. Later starts take seconds.</li>
+</ol>
+<p><code>bash
+   cargo run --release -p milkymist-app</code></p>
+<p>Two windows open: <strong>Output</strong> and <strong>Controls</strong>. Continue with <a href="first-run.html">First run</a>.</p>
+<h3 id="make-your-own-double-clickable-app-optional">Make your own double-clickable app (optional)</h3>
+<p>After step 5 works:</p>
+<pre><code class="language-bash">cargo install tauri-cli --version &quot;^2&quot; --locked
+</code></pre>
+<pre><code class="language-bash">cargo tauri build
+</code></pre>
+<p>The app appears in <code>target/release/bundle/macos/Milkymist RS.app</code>, and a disk image in <code>target/release/bundle/dmg/</code>. Drag the app to Applications. The same first-open steps apply.</p>
+<h2 id="updating">Updating</h2>
+<ul>
+<li><strong>Downloaded app:</strong> download the newer <code>.dmg</code> from Releases and drag the app to Applications again, replacing the old one. Your settings are kept.</li>
+<li><strong>From source:</strong> in Terminal, in the project folder:</li>
+</ul>
+<p><code>bash
+  git pull</code></p>
+<p><code>bash
+  cargo run --release -p milkymist-app</code></p>
+<h2 id="uninstalling">Uninstalling</h2>
+<ol>
+<li>Drag <strong>Milkymist RS</strong> from Applications to the Bin.</li>
+<li>To remove its settings too, delete the folder <code>~/Library/Application Support/org.milkymist-rs.player</code>. (In Finder: <strong>Go → Go to Folder…</strong> and paste the path.)</li>
+<li>Presets you saved from the editor are in <code>~/Documents/Milkymist RS Presets</code>; delete them if you don't want them.</li>
+</ol><nav class="pager" aria-label="Previous and next"><span></span><a href="first-run.html" style="text-align:right"><small>Next</small>First run</a></nav></article>
+</div>
+</main>
+<footer><div class="wrap cols">
+  <div>
+    <a class="brand" href="../index.html" style="margin-bottom:10px"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+    <p>An independent, open-source port of the Milkymist One video synthesizer and its Flickernoise software, by the
+    Milkymist project (now <a style="display:inline" href="https://m-labs.hk/">M-Labs</a>), whose presets descend from Ryan Geiss's MilkDrop. GPL-3.0. Version 0.3.2.</p>
+    <p>"Milkymist" is a trademark of Sébastien Bourdeauducq. This project is not affiliated with or endorsed by M-Labs.</p>
+  </div>
+  <div><h4>Project</h4><a href="../how-it-works.html">How it works</a><a href="../history.html">History</a><a href="../credits.html">Credits</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">Source code</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/releases">Releases</a></div>
+  <div><h4>Docs</h4><a href="../docs/installation.html">Installation</a><a href="../docs/first-run.html">First run</a><a href="../docs/midi.html">MIDI</a><a href="../docs/writing-presets.html">Writing presets</a><a href="../docs/troubleshooting.html">Troubleshooting</a></div>
+  <div><h4>Original work</h4><a href="https://github.com/m-labs/flickernoise">Flickernoise</a><a href="https://github.com/m-labs/milkymist">Milkymist SoC</a><a href="https://m-labs.hk/misc/m1/">Milkymist One</a><a href="https://www.geisswerks.com/milkdrop/">MilkDrop</a></div>
+</div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

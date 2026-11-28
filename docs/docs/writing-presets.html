@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing presets · milkymist-rs</title>
+<meta name="description" content="The Flickernoise patch language, from the idea up.">
+<meta property="og:title" content="Writing presets · milkymist-rs">
+<meta property="og:description" content="The Flickernoise patch language, from the idea up.">
+<meta property="og:image" content="../assets/img/gallery/geiss-tornado.jpg">
+<link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cousine:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<canvas id="viz" aria-hidden="true"></canvas><div class="bgstill" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+  <nav aria-label="Main"><ul><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">GitHub</a></li></ul></nav>
+  <a class="keyhint" href="#" data-open="menu-help">F1 keys</a>
+  <div class="hud" aria-live="off" title="The visual behind this page, as MilkDrop shows its preset name (press N for the next)"><b id="hud-preset"></b><span id="hud-fps"></span></div>
+</div></header>
+<div class="menu" id="menu-help" hidden role="dialog" aria-label="Keys">
+  <h4>Keys on this site</h4>
+  <table><tr><td><kbd>F1</kbd> or <kbd>?</kbd></td><td>this help</td></tr><tr><td><kbd>L</kbd></td><td>load a page (↑ ↓ Enter)</td></tr><tr><td><kbd>N</kbd></td><td>next background visual</td></tr><tr><td><kbd>Esc</kbd></td><td>close</td></tr></table>
+  <p class="foot">The same letters MilkDrop used: F1 help, L load.</p>
+</div>
+<div class="menu" id="menu-load" hidden role="dialog" aria-label="Load a page"><h4>Load page</h4><ol><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="../docs/installation.html">Installation</a></li><li><a href="../docs/first-run.html">First run</a></li><li><a href="../docs/interface.html">The control window</a></li><li><a href="../docs/presets.html">Presets</a></li><li><a href="../docs/sound.html">Sound input</a></li><li><a href="../docs/output.html">Output and picture</a></li><li><a href="../docs/camera.html">Camera and pictures</a></li><li><a href="../docs/midi.html">MIDI</a></li><li><a href="../docs/osc.html">OSC</a></li><li><a href="../docs/dmx.html">DMX over Art-Net</a></li><li><a href="../docs/writing-presets.html">Writing presets</a></li><li><a href="../docs/troubleshooting.html">Troubleshooting</a></li><li><a href="../docs/faq.html">Questions and answers</a></li><li><a href="../docs/controls.html">Controls reference</a></li><li><a href="../docs/changelog.html">Changelog</a></li></ol><p class="foot">↑ ↓ to choose, Enter to open, Esc to close</p></div>
+<main>
+<div class="wrap docs">
+<aside class="side" aria-label="Documentation"><h4>Documentation</h4><a href="index.html">Overview</a><h4>Getting started</h4><a href="installation.html">Installation</a><a href="first-run.html">First run</a><h4>User guide</h4><a href="interface.html">The control window</a><a href="presets.html">Presets</a><a href="sound.html">Sound input</a><a href="output.html">Output and picture</a><a href="camera.html">Camera and pictures</a><h4>Connecting</h4><a href="midi.html">MIDI</a><a href="osc.html">OSC</a><a href="dmx.html">DMX over Art-Net</a><h4>Creating</h4><a href="writing-presets.html" aria-current="page">Writing presets</a><h4>Help</h4><a href="troubleshooting.html">Troubleshooting</a><a href="faq.html">Questions and answers</a><h4>Reference</h4><a href="controls.html">Controls reference</a><a href="changelog.html">Changelog</a><h4>Developers</h4><a href="guide.html">Building and developing</a><a href="engine.html">How the engine works</a><a href="live.html">The live app</a><a href="validation.html">Validation</a><a href="notice.html">Notice and licences</a>
+
+<h4>Source</h4><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/blob/HEAD/docs/manual/writing-presets.md">Edit on GitHub</a></aside>
+<article class="doc"><h1 id="writing-presets">Writing presets</h1>
+<p>A preset is a plain text file ending in <code>.fnp</code>, written in the <strong>Flickernoise patch language</strong>. It descends from MilkDrop's preset format, and presets written for the Milkymist One work unchanged. This page teaches it from the idea up.</p>
+<h2 id="the-idea-one-picture-transformed-every-frame">The idea: one picture, transformed every frame</h2>
+<p>A preset doesn't draw a scene. Every frame (24 times a second), the picture you saw last is copied back, slightly changed:</p>
+<ol>
+<li><strong>Warped</strong>: zoomed (<code>zoom</code>), turned (<code>rot</code>), moved (<code>dx</code>, <code>dy</code>), stretched (<code>sx</code>, <code>sy</code>) about a centre (<code>cx</code>, <code>cy</code>), and bent by <code>warp</code>.</li>
+<li><strong>Darkened</strong>: only <code>decay</code> of its brightness survives (0.98 keeps 98 %).</li>
+<li><strong>Drawn on</strong>: a waveform of the sound, borders, motion vectors, and pictures or camera video if the preset uses them.</li>
+</ol>
+<p>Your code sets those values, from the music and from time. A single line zoomed a little each frame becomes a tunnel; turned as well, a spiral.</p>
+<h2 id="try-it">Try it</h2>
+<ol>
+<li>Open the <strong>Editor</strong> tab and click <strong>New</strong>.</li>
+<li>Replace the text with:</li>
+</ol>
+<p>```text
+   decay = 0.97
+   zoom = 1.02
+   wave_mode = 2
+   wave_r = 1
+   wave_g = 0.4
+   wave_b = 0.8</p>
+<p>per_frame:
+   rot = 0.02<em>sin(time)
+   wave_a = 2</em>bass
+   ```</p>
+<ol start="3">
+<li>Click <strong>Apply</strong> (or press <strong>⌘ + Enter</strong>). It plays at once. Errors show below the code with their line number.</li>
+<li>Tick <strong>Live</strong>: every change applies as you type. Change <code>zoom = 1.02</code> to <code>0.98</code> and the tunnel reverses.</li>
+<li>Give it a name at the top and click <strong>Save</strong>. It's written to <code>Documents/Milkymist RS Presets</code> and appears in the Library.</li>
+</ol>
+<h2 id="the-three-parts-of-a-preset">The three parts of a preset</h2>
+<pre><code class="language-text">// 1. Starting values: set once, before anything runs.
+decay = 0.98
+zoom = 1.01
+
+// 2. per_frame: runs once per frame.
+per_frame:
+q1 = 0.5 + 0.5*sin(time*0.7)
+wave_r = q1
+
+// 3. per_vertex: runs for each of 33 × 33 points across the picture.
+per_vertex:
+zoom = zoom + 0.05*rad*bass
+</code></pre>
+<ol>
+<li><strong>Starting values.</strong> Before any section, built-in values can only be set to constants, and your own variables declared (<code>speed = 0</code>).</li>
+<li><strong><code>per_frame:</code></strong>. Runs every frame. Reads the sound (<code>bass</code>, <code>treb</code>…), <code>time</code>, your variables; sets anything.</li>
+<li><strong><code>per_vertex:</code></strong>. Runs for each point of a 33 × 33 grid over the picture, so the warp can differ from place to place. Here <code>x</code> and <code>y</code> (0 to 1 across the picture) and <code>rad</code> (distance from the centre) tell you where you are. Setting <code>zoom</code> or <code>rot</code> here bends the picture: stronger at the edges, for example.</li>
+</ol>
+<p>Each frame starts from the starting values, then per-frame code runs. Your own variables keep their value from one frame to the next, so you can count, accumulate and remember.</p>
+<p><strong>The older MilkDrop style also works:</strong> each line starts with <code>per_frame=</code> or <code>per_vertex=</code> (or <code>per_frame_1=</code> …), and names such as <code>fDecay</code>, <code>fWaveAlpha</code>, <code>nWaveMode</code> are accepted. Most bundled presets are written that way. Don't mix the two styles in one file.</p>
+<h2 id="syntax">Syntax</h2>
+<ul>
+<li>One assignment per line: <code>name = expression</code>. A trailing <code>;</code> is allowed.</li>
+<li>Comments: <code>// to the end of the line</code> and <code>/* across lines */</code>.</li>
+<li>Numbers: <code>1</code>, <code>0.5</code>, <code>.5</code>, <code>-2</code>.</li>
+<li>Operators: <code>+ - * / %</code>, comparisons <code>== != &lt; &gt; &lt;= &gt;=</code> (1 for true, 0 for false), <code>&amp;&amp;</code>, <code>||</code>, <code>!</code>, and <code>condition ? a : b</code>.</li>
+</ul>
+<h2 id="functions">Functions</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sin(x)</code>, <code>cos(x)</code></td>
+<td>Sine, cosine (x in radians)</td>
+</tr>
+<tr>
+<td><code>sqr(x)</code>, <code>sqrt(x)</code></td>
+<td>x², √x</td>
+</tr>
+<tr>
+<td><code>abs(x)</code></td>
+<td>Absolute value</td>
+</tr>
+<tr>
+<td><code>min(a, b)</code>, <code>max(a, b)</code></td>
+<td>Smaller, larger</td>
+</tr>
+<tr>
+<td><code>int(x)</code></td>
+<td>Whole part (towards zero)</td>
+</tr>
+<tr>
+<td><code>above(a, b)</code>, <code>below(a, b)</code>, <code>equal(a, b)</code></td>
+<td>1 if a &gt; b, a &lt; b, a = b; else 0</td>
+</tr>
+<tr>
+<td><code>if(c, a, b)</code></td>
+<td>a if c isn't 0, else b</td>
+</tr>
+<tr>
+<td><code>band(a, b)</code>, <code>bor(a, b)</code>, <code>bnot(a)</code></td>
+<td>And, or, not (1 or 0)</td>
+</tr>
+<tr>
+<td><code>invsqrt(x)</code></td>
+<td>1 / √x</td>
+</tr>
+</tbody>
+</table>
+<p>Also available, for hardware-level tricks: <code>isin</code>, <code>icos</code>, <code>f2i</code>, <code>i2f</code>, <code>quake</code>, <code>tsign</code>.</p>
+<h2 id="what-a-preset-can-read">What a preset can read</h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bass</code>, <code>mid</code>, <code>treb</code></td>
+<td>Sound level in three bands; about 1 for normal music, higher on hits</td>
+</tr>
+<tr>
+<td><code>bass_att</code>, <code>mid_att</code>, <code>treb_att</code></td>
+<td>The same, smoothed</td>
+</tr>
+<tr>
+<td><code>time</code></td>
+<td>Seconds since the preset started</td>
+</tr>
+<tr>
+<td><code>frame</code></td>
+<td>Frames since the preset started</td>
+</tr>
+<tr>
+<td><code>x</code>, <code>y</code>, <code>rad</code></td>
+<td>Per-vertex only: position (0 to 1) and distance from the centre</td>
+</tr>
+<tr>
+<td><code>idmx1</code> – <code>idmx8</code></td>
+<td>DMX input (Art-Net)</td>
+</tr>
+<tr>
+<td><code>osc1</code> – <code>osc4</code></td>
+<td>Values sent with OSC <code>/variable</code></td>
+</tr>
+<tr>
+<td>Your own names</td>
+<td>MIDI controls you declare (below)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-a-preset-can-set">What a preset can set</h2>
+<p>The most used:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Does</th>
+<th>Typical</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>zoom</code></td>
+<td>Zoom per frame; above 1 zooms in</td>
+<td>0.95 – 1.05</td>
+</tr>
+<tr>
+<td><code>rot</code></td>
+<td>Rotation per frame, in radians</td>
+<td>−0.1 – 0.1</td>
+</tr>
+<tr>
+<td><code>dx</code>, <code>dy</code></td>
+<td>Move per frame</td>
+<td>−0.02 – 0.02</td>
+</tr>
+<tr>
+<td><code>sx</code>, <code>sy</code></td>
+<td>Stretch per frame</td>
+<td>0.98 – 1.02</td>
+</tr>
+<tr>
+<td><code>cx</code>, <code>cy</code></td>
+<td>Centre of zoom and rotation</td>
+<td>0.5</td>
+</tr>
+<tr>
+<td><code>warp</code></td>
+<td>Wavy distortion</td>
+<td>0 – 1</td>
+</tr>
+<tr>
+<td><code>decay</code></td>
+<td>How much of the last frame survives</td>
+<td>0.9 – 1</td>
+</tr>
+<tr>
+<td><code>wave_mode</code></td>
+<td>Waveform shape, 0–7</td>
+<td></td>
+</tr>
+<tr>
+<td><code>wave_r</code>, <code>wave_g</code>, <code>wave_b</code>, <code>wave_a</code></td>
+<td>Waveform colour and opacity</td>
+<td>0 – 1</td>
+</tr>
+<tr>
+<td><code>wave_x</code>, <code>wave_y</code>, <code>wave_scale</code></td>
+<td>Waveform position and size</td>
+<td></td>
+</tr>
+<tr>
+<td><code>ob_size</code>, <code>ob_r</code>…<code>ob_a</code> · <code>ib_size</code>, <code>ib_r</code>…<code>ib_a</code></td>
+<td>Outer and inner border</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mv_a</code> and <code>mv_…</code></td>
+<td>Motion vectors (a grid of dots or lines)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>fVideoEchoAlpha</code>, <code>fVideoEchoZoom</code>, <code>nVideoEchoOrientation</code></td>
+<td>Video echo: a mirrored, zoomed copy over the picture</td>
+<td></td>
+</tr>
+<tr>
+<td><code>video_a</code></td>
+<td>Camera mix</td>
+<td>0 – 1</td>
+</tr>
+<tr>
+<td><code>image1_a</code>, <code>image1_x</code>, <code>image1_y</code>, <code>image1_zoom</code>, <code>image1_index</code> (and <code>image2_…</code>)</td>
+<td>Pictures</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dmx1</code> – <code>dmx8</code></td>
+<td>DMX output (Art-Net)</td>
+<td>0 – 1</td>
+</tr>
+<tr>
+<td><code>q1</code> – <code>q8</code></td>
+<td>Free values that per-frame code passes to per-vertex code</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>All 74, with ranges and what each does, are in the <a href="controls.html">Controls reference</a>, section 2.</p>
+<h2 id="pictures">Pictures</h2>
+<p>List picture files (in the preset's folder) at the top:</p>
+<pre><code class="language-text">imagefiles = logo.png, star.png
+</code></pre>
+<p>Show them with <code>image1_a</code> (opacity), <code>image1_x</code>, <code>image1_y</code> (position), <code>image1_zoom</code> and <code>image1_index</code> (which file: 0 is the first), and the same for a second layer, <code>image2_…</code>. A row of numbered pictures plus a changing <code>image1_index</code> makes an animation; see the bundled <em>demo/wheel</em> preset.</p>
+<h2 id="midi-controls-in-a-preset">MIDI controls in a preset</h2>
+<p>A preset can declare the controls of a specific MIDI controller and give them names:</p>
+<pre><code class="language-text">midi &quot;My controller&quot; {
+    knob1 = fader(1, 7);    // channel 1, CC 7
+    spin = differential(24); // an endless encoder on CC 24, any channel
+    hit = button(36);
+};
+
+speed = range(knob1);       // 0 to 1, follows the knob
+angle = cyclic(spin);       // wraps around
+total = unbounded(spin);    // keeps counting
+flash = button(hit);        // 1 while pressed
+</code></pre>
+<p>Control types: <code>fader</code>, <code>pot</code>, <code>differential</code>, <code>button</code>, <code>switch</code>. The arguments are <code>(channel, cc)</code> or just <code>(cc)</code> for any channel. Then use <code>speed</code>, <code>angle</code> and so on in your code. Each named control is also reachable by OSC at <code>/preset/&lt;name&gt;</code>, and listed in the Control tab, section 5.</p>
+<p>For quick work you don't need this: every built-in value is already on MIDI channel 16 and OSC <code>/param/…</code>.</p>
+<h2 id="learn-from-the-bundled-presets">Learn from the bundled presets</h2>
+<p>Open any preset in the Library with <strong>Edit</strong> and read it. The <strong>Inspector</strong> tab shows every value live as it plays, including your own variables: the quickest way to see what a line of code does.</p><nav class="pager" aria-label="Previous and next"><a href="dmx.html"><small>Previous</small>DMX over Art-Net</a><a href="troubleshooting.html" style="text-align:right"><small>Next</small>Troubleshooting</a></nav></article>
+</div>
+</main>
+<footer><div class="wrap cols">
+  <div>
+    <a class="brand" href="../index.html" style="margin-bottom:10px"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+    <p>An independent, open-source port of the Milkymist One video synthesizer and its Flickernoise software, by the
+    Milkymist project (now <a style="display:inline" href="https://m-labs.hk/">M-Labs</a>), whose presets descend from Ryan Geiss's MilkDrop. GPL-3.0. Version 0.3.2.</p>
+    <p>"Milkymist" is a trademark of Sébastien Bourdeauducq. This project is not affiliated with or endorsed by M-Labs.</p>
+  </div>
+  <div><h4>Project</h4><a href="../how-it-works.html">How it works</a><a href="../history.html">History</a><a href="../credits.html">Credits</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">Source code</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/releases">Releases</a></div>
+  <div><h4>Docs</h4><a href="../docs/installation.html">Installation</a><a href="../docs/first-run.html">First run</a><a href="../docs/midi.html">MIDI</a><a href="../docs/writing-presets.html">Writing presets</a><a href="../docs/troubleshooting.html">Troubleshooting</a></div>
+  <div><h4>Original work</h4><a href="https://github.com/m-labs/flickernoise">Flickernoise</a><a href="https://github.com/m-labs/milkymist">Milkymist SoC</a><a href="https://m-labs.hk/misc/m1/">Milkymist One</a><a href="https://www.geisswerks.com/milkdrop/">MilkDrop</a></div>
+</div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

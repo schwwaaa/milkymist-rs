@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validation · milkymist-rs</title>
+<meta name="description" content="What was tested, on which platform, with what result.">
+<meta property="og:title" content="Validation · milkymist-rs">
+<meta property="og:description" content="What was tested, on which platform, with what result.">
+<meta property="og:image" content="../assets/img/gallery/geiss-tornado.jpg">
+<link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cousine:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<canvas id="viz" aria-hidden="true"></canvas><div class="bgstill" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+  <nav aria-label="Main"><ul><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">GitHub</a></li></ul></nav>
+  <a class="keyhint" href="#" data-open="menu-help">F1 keys</a>
+  <div class="hud" aria-live="off" title="The visual behind this page, as MilkDrop shows its preset name (press N for the next)"><b id="hud-preset"></b><span id="hud-fps"></span></div>
+</div></header>
+<div class="menu" id="menu-help" hidden role="dialog" aria-label="Keys">
+  <h4>Keys on this site</h4>
+  <table><tr><td><kbd>F1</kbd> or <kbd>?</kbd></td><td>this help</td></tr><tr><td><kbd>L</kbd></td><td>load a page (↑ ↓ Enter)</td></tr><tr><td><kbd>N</kbd></td><td>next background visual</td></tr><tr><td><kbd>Esc</kbd></td><td>close</td></tr></table>
+  <p class="foot">The same letters MilkDrop used: F1 help, L load.</p>
+</div>
+<div class="menu" id="menu-load" hidden role="dialog" aria-label="Load a page"><h4>Load page</h4><ol><li><a href="../index.html">Home</a></li><li><a href="../how-it-works.html">How it works</a></li><li><a href="../history.html">History</a></li><li><a href="../docs/index.html" aria-current="page">Docs</a></li><li><a href="../credits.html">Credits</a></li><li><a href="../docs/installation.html">Installation</a></li><li><a href="../docs/first-run.html">First run</a></li><li><a href="../docs/interface.html">The control window</a></li><li><a href="../docs/presets.html">Presets</a></li><li><a href="../docs/sound.html">Sound input</a></li><li><a href="../docs/output.html">Output and picture</a></li><li><a href="../docs/camera.html">Camera and pictures</a></li><li><a href="../docs/midi.html">MIDI</a></li><li><a href="../docs/osc.html">OSC</a></li><li><a href="../docs/dmx.html">DMX over Art-Net</a></li><li><a href="../docs/writing-presets.html">Writing presets</a></li><li><a href="../docs/troubleshooting.html">Troubleshooting</a></li><li><a href="../docs/faq.html">Questions and answers</a></li><li><a href="../docs/controls.html">Controls reference</a></li><li><a href="../docs/changelog.html">Changelog</a></li></ol><p class="foot">↑ ↓ to choose, Enter to open, Esc to close</p></div>
+<main>
+<div class="wrap docs">
+<aside class="side" aria-label="Documentation"><h4>Documentation</h4><a href="index.html">Overview</a><h4>Getting started</h4><a href="installation.html">Installation</a><a href="first-run.html">First run</a><h4>User guide</h4><a href="interface.html">The control window</a><a href="presets.html">Presets</a><a href="sound.html">Sound input</a><a href="output.html">Output and picture</a><a href="camera.html">Camera and pictures</a><h4>Connecting</h4><a href="midi.html">MIDI</a><a href="osc.html">OSC</a><a href="dmx.html">DMX over Art-Net</a><h4>Creating</h4><a href="writing-presets.html">Writing presets</a><h4>Help</h4><a href="troubleshooting.html">Troubleshooting</a><a href="faq.html">Questions and answers</a><h4>Reference</h4><a href="controls.html">Controls reference</a><a href="changelog.html">Changelog</a><h4>Developers</h4><a href="guide.html">Building and developing</a><a href="engine.html">How the engine works</a><a href="live.html">The live app</a><a href="validation.html" aria-current="page">Validation</a><a href="notice.html">Notice and licences</a>
+
+<h4>Source</h4><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/blob/HEAD/VALIDATION.md">Edit on GitHub</a></aside>
+<article class="doc"><h1 id="validation-record">Validation record</h1>
+<p>Vocabulary (from the Junkpile documentation standard):</p>
+<ul>
+<li><strong>Static reviewed</strong> — files/config/syntax inspected.</li>
+<li><strong>Build verified</strong> — build completed on a named platform.</li>
+<li><strong>Runtime tested</strong> — central path launched and worked on a named platform.</li>
+<li><strong>Cross-platform verified</strong> — tested on all claimed targets.</li>
+</ul>
+<h2 id="milestone-1-2026-11-18">Milestone 1 — 2026-11-18</h2>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Level</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux x86_64, Rust 1.97, software Vulkan (Mesa llvmpipe 25.2, LLVM 20)</td>
+<td><strong>Build verified, runtime tested</strong></td>
+<td><code>cargo build</code>, <code>cargo clippy -D warnings</code>, <code>cargo fmt --check</code>, <code>cargo test --workspace --release</code> with <code>MM_REQUIRE_GPU=1</code>: 39 tests pass. <code>mmrender</code> rendered Tornado, Digital Flame, Eight bit starfield, Balk Acid at 512² (40–60 frames/s) and Balk Acid at 2048² → 1920×1440. Frames inspected visually.</td>
+</tr>
+<tr>
+<td>macOS / Apple Silicon / Metal</td>
+<td><strong>Runtime tested (by the user)</strong></td>
+<td>Reported working on 2026-11-18 (README steps 2–4). Exact macOS version and GPU not yet recorded.</td>
+</tr>
+<tr>
+<td>Windows / DX12</td>
+<td><strong>Not tested</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-the-tests-prove">What the tests prove</h3>
+<ul>
+<li><code>fnp/tests/all_presets.rs</code>: all 123 presets parse, compile and run 3
+  frames. Statement counts were cross-checked against a text count for
+  sample presets.</li>
+<li><code>mm-engine/src/tmu.rs</code>: the closed-form interpolator equals a
+  cycle-by-cycle model of <code>tmu2_geninterp18.v</code> for 11 divisors × ~860 deltas
+  × every step.</li>
+<li><code>mm-engine/src/pixel.rs</code>: decay, rounding and alpha against hand-worked
+  values from the Verilog.</li>
+<li><code>mm-engine/tests/gpu_matches_cpu.rs</code>: GPU feedback <strong>and</strong> screen buffers
+  are bit-identical to the CPU reference for every frame of 10 presets
+  (20–60 frames each, 22k–340k lit pixels), at 512² and 1024².</li>
+</ul>
+<h3 id="what-is-not-proven">What is <em>not</em> proven</h3>
+<ul>
+<li>That the CPU reference equals the physical Milkymist One. It is derived
+  from the RTL and C sources; no hardware capture was available. See
+  <code>docs/ENGINE.md</code> → <em>Assumptions</em>.</li>
+<li>Real-time performance on Metal.</li>
+</ul>
+<h2 id="milestone-11-2026-11-19-image-and-camera-layers">Milestone 1.1 — 2026-11-19: image and camera layers</h2>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Level</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux x86_64, software Vulkan (llvmpipe)</td>
+<td><strong>Build verified, runtime tested</strong></td>
+<td><code>cargo fmt --check</code>, <code>cargo clippy -D warnings</code>, <code>cargo test --workspace --release</code> with <code>MM_REQUIRE_GPU=1</code>: all tests pass, including new GPU-vs-CPU comparisons for Star Ballet, Sailing, Starpainter (512² and 1024²) and the camera layer (Personal Shroomery, Disc Explosion).</td>
+</tr>
+<tr>
+<td>macOS / Metal</td>
+<td><strong>Not tested</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="comparison-with-real-milkymist-one-screenshots">Comparison with real Milkymist One screenshots</h3>
+<p>53 full-size screenshots from m-labs-intl.com/misc/m1 were compared with
+renders of the same presets (built-in test sound, so only style and
+structure can match, not the exact moment):</p>
+<ul>
+<li>All screenshots use ≤ 32/64/32 colour levels: RGB565 confirmed.</li>
+<li>Image presets (Sailing, Star Ballet ×3, Starpainter) now match closely:
+  same logo, text cascade, star clouds.</li>
+<li>Non-camera presets (Explosive Minds, Torrid Tales, Pyramids, Plasma
+  Streams, Interwoven, Clouded Bottle, Airs, Eight bit starfield) match in
+  structure, line style and banding.</li>
+<li>Camera presets match in structure when given a dark-background stand-in
+  (Personal Shroomery, Eerie Beri); a final check needs a live camera.</li>
+<li>Colour differences in Balk Acid, Cosmic Echoes, Aqualung, Slow Shift
+  Matrix are attributed to audio/time-driven colour (unverified).</li>
+</ul>
+<h2 id="020-2026-11-19-the-complete-app">0.2.0 — 2026-11-19: the complete app</h2>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Level</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux x86_64, Rust 1.97, software Vulkan (llvmpipe), Xvfb display</td>
+<td><strong>Build verified, runtime tested</strong></td>
+<td><code>cargo fmt --check</code>; <code>cargo clippy --workspace --all-targets -D warnings</code>; <code>cargo test --workspace</code> with <code>MM_REQUIRE_GPU=1</code>: 68 tests pass. App launched on a virtual display and driven with <code>xdotool</code> and real UDP packets (details below). <code>cargo tauri build --bundles deb</code> produced <code>Milkymist RS_0.2.0_amd64.deb</code> (123 presets, LICENSE, NOTICE inside); installed with <code>dpkg -i</code> and run with the repository's preset folder moved away: it found and played its bundled presets.</td>
+</tr>
+<tr>
+<td>macOS camera bridge (<code>camera.rs</code> macOS module)</td>
+<td><strong>Static reviewed + type-checked</strong></td>
+<td>Compiled and clippy-clean on Linux with <code>--cfg mm_check_macos</code> (cannot link there). The Objective-C file is Junkpile example 14's, unchanged apart from a header.</td>
+</tr>
+<tr>
+<td>macOS / Apple Silicon / Metal</td>
+<td><strong>Not tested in this build</strong></td>
+<td>First check is README steps 3–5. The 0.1.x engine was reported working on the user's Mac.</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><strong>Not tested</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="runtime-checks-performed-linux-debug-build">Runtime checks performed (Linux, debug build)</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>How it was checked</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Output + control windows, live rendering</td>
+<td>Launched; screenshots; status log</td>
+<td>Both windows open; Tornado renders continuously (≈19 fps on the CPU-emulated GPU in a debug build; the 24 fps clock is the cap)</td>
+</tr>
+<tr>
+<td>Resize</td>
+<td>Output window resized to 720×540</td>
+<td>Renderer followed (<code>→ 720×540</code> in status)</td>
+</tr>
+<tr>
+<td>Keyboard next/previous</td>
+<td><code>xdotool key Right</code> ×2</td>
+<td>Tornado → Making time → Airs</td>
+</tr>
+<tr>
+<td>Library click, playing highlight, tags, OSD title</td>
+<td>Screenshots</td>
+<td>Correct</td>
+</tr>
+<tr>
+<td>Saved settings at startup</td>
+<td><code>config.json</code> with 1024², A/B compare, 4:3 fit, softening, video file = <code>m_logo.png</code>, last preset Geiss - Eggs (camera)</td>
+<td>All applied; logo appears through the camera layer</td>
+</tr>
+<tr>
+<td>Editor apply / error</td>
+<td>⌘+Enter on the template; then a broken line</td>
+<td>Template plays as "My preset"; error shown as <code>line 14: parse error</code></td>
+</tr>
+<tr>
+<td>New-preset template without audio</td>
+<td>Rendered with <code>mmrender</code> on a silent WAV</td>
+<td>Visible colour-cycling tunnel (an earlier template was black without sound and was replaced)</td>
+</tr>
+<tr>
+<td>Inspector</td>
+<td>Tab opened</td>
+<td>Values update live</td>
+</tr>
+<tr>
+<td>OSC <code>/patch 5</code>, <code>/osd "Hello from OSC"</code></td>
+<td>Real UDP packets to port 4444</td>
+<td>Switched to entry 5; text shown on output</td>
+</tr>
+<tr>
+<td>Mashup</td>
+<td>⌘-click two presets, <strong>Mashup selected</strong></td>
+<td>"Making time + Tornado" playing</td>
+</tr>
+<tr>
+<td>Missing audio / MIDI hardware</td>
+<td>Container has no sound card</td>
+<td>Warning shown, falls back to 24 Hz silent clock; app keeps running</td>
+</tr>
+</tbody>
+</table>
+<h3 id="not-runtime-tested-no-hardware-in-the-build-environment">Not runtime-tested (no hardware in the build environment)</h3>
+<p>Live audio capture, MIDI hardware, Art-Net on a real network (packet
+encoding/decoding is unit-tested), live camera, Metal presentation,
+fullscreen and send-to-display (no window manager), file dialogs,
+<code>.app</code>/<code>.dmg</code> bundling and signing (the CI macOS job runs <code>cargo tauri
+build --bundles app</code>).</p>
+<h2 id="021-2026-11-19">0.2.1 — 2026-11-19</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Preview removed: no GPU readback left in <code>mm-live</code> (grep for <code>read_*</code>/<code>map_async</code>)</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Frame rate, same software GPU, debug build</td>
+<td>≈19 fps with the preview (0.2.0) → 24 fps (the 24 fps clock) without</td>
+</tr>
+<tr>
+<td><code>cargo clippy -D warnings</code>, <code>cargo test --workspace</code> (<code>MM_REQUIRE_GPU=1</code>)</td>
+<td>Clean; 67 tests pass (one fewer: the base64 test went with the preview)</td>
+</tr>
+<tr>
+<td>Test preset <code>tools/max/Max test - MIDI and OSC.fnp</code></td>
+<td>Parses; all 8 MIDI bindings resolve; visible at rest (rendered on silence)</td>
+</tr>
+<tr>
+<td>Live in the app: OSC <code>/variable 2 1.0</code>, <code>/variable 4 1.0</code>, and MIDI CC 102=127, CC 105=127 (injected via OSC <code>/midi</code>, same code path as a MIDI port)</td>
+<td>Rotation, red outer border and white inner border appeared as specified</td>
+</tr>
+<tr>
+<td><code>milkymist-test.maxpat</code></td>
+<td>Generated; script check: every cord targets an existing inlet/outlet, every <code>s</code> has its <code>r</code>. <strong>Not opened in Max</strong> (no Max here)</td>
+</tr>
+<tr>
+<td>Real MIDI port (IAC)</td>
+<td>Not testable here (no CoreMIDI)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="022-2026-11-19-midi">0.2.2 — 2026-11-19: MIDI</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cargo clippy -D warnings</code> (incl. examples and the macOS camera check), <code>cargo test --workspace</code> (<code>MM_REQUIRE_GPU=1</code>)</td>
+<td>Clean; 72 tests pass</td>
+</tr>
+<tr>
+<td><code>docs/MIDI.md</code> equals <code>cargo run -p mm-live --example midi_list</code> output</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>No bundled preset uses CC 70–80</td>
+<td>Test <code>no_bundled_preset_uses_the_default_global_ccs</code></td>
+</tr>
+<tr>
+<td>Global controls on a preset with no MIDI block (Tornado): CC 70 zoom, 71 rotation, 76 camera mix</td>
+<td>Output zoomed/rotated; the video input appeared; monitor showed <code>global: Zoom</code> etc.</td>
+</tr>
+<tr>
+<td><code>demo/raindance</code> own controls: ch1 CC7=100, ch3 CC7=60, CC24=3, ch9 CC1=127, CC99=5</td>
+<td>Monitor: <code>fader1 → whirl</code>, <code>fader3 → radius</code>, <code>enc1 → twist</code>, <code>joy1x → xoff</code>, CC 99 "not used". Map: radius 0.472 (60/127), twist 0.024 (3/127), xoff 1.000</td>
+</tr>
+<tr>
+<td>Global Next button (CC 79)</td>
+<td>Next preset in Library order</td>
+</tr>
+<tr>
+<td><code>milkymist-test.maxpat</code></td>
+<td>Generated; every <code>ctlout</code> (CC, channel) is in <code>docs/MIDI.md</code>; cords valid; no overlapping boxes. <strong>Not opened in Max</strong></td>
+</tr>
+<tr>
+<td>MIDI messages in these tests</td>
+<td>Injected through OSC <code>/midi</code> (same code path as a MIDI port after decoding). Real CoreMIDI/IAC: not testable here</td>
+</tr>
+</tbody>
+</table>
+<h2 id="023-2026-11-19-midi-and-osc-on-every-preset">0.2.3 — 2026-11-19: MIDI and OSC on every preset</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>clippy <code>-D warnings</code> (incl. macOS camera check), <code>cargo test --workspace</code> (<code>MM_REQUIRE_GPU=1</code>)</td>
+<td>Clean; 75 tests pass</td>
+</tr>
+<tr>
+<td><code>docs/CONTROLS.md</code> equals generated output</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Real UDP OSC to the running app, Tornado: <code>/mm/zoom 0.8</code>, <code>/mm/rotate 0.7</code>, <code>/mm/size 0.5</code>, <code>/mm/auto</code>, <code>/preset/fader1 0.5</code>, <code>/nonsense 1.0</code>, <code>/variable 1 0.5</code></td>
+<td>Zoom/rotation applied (UI shows 102 / 89); feedback size → 2048 and auto-switch on, both <strong>saved to config.json</strong> and reflected in the UI; monitor explained the three that did nothing</td>
+</tr>
+<tr>
+<td><code>/patch 121</code> then <code>/preset/fader1 0.5</code>, <code>/preset/enc1 5</code>, <code>/preset/green1</code> on demo/raindance</td>
+<td><code>fader1 → whirl</code>, <code>enc1 → twist</code>, <code>green1 → switch_rot</code></td>
+</tr>
+<tr>
+<td>Max patch</td>
+<td>Generated from docs/CONTROLS.md; every OSC address and CC in it exists in the doc; cords valid; no overlapping boxes. <strong>Not opened in Max</strong></td>
+</tr>
+<tr>
+<td>Real CoreMIDI/IAC</td>
+<td>Not testable here; MIDI tested by injection through OSC <code>/midi</code> (0.2.2)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="024-2026-11-20-preset-parameters">0.2.4 — 2026-11-20: preset parameters</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>clippy <code>-D warnings</code> (incl. macOS camera check), <code>cargo test --workspace</code> (<code>MM_REQUIRE_GPU=1</code>)</td>
+<td>Clean; 80 tests pass; docs/CONTROLS.md current</td>
+</tr>
+<tr>
+<td>Parameter table covers every settable built-in exactly once (74); mode detection; both modes reach the frame; reset restores; all 123 presets analyse; no preset uses channel 16</td>
+<td>unit tests</td>
+</tr>
+<tr>
+<td>Tornado (relative equations): OSC <code>/param/zoom 0.9</code>, MIDI ch16 CC18=0 (wave_r), CC23=127 (ob_r), CC22=30 (ob_size)</td>
+<td>monitor: <code>param … (starting value)</code> for each; values shown live in section 4</td>
+</tr>
+<tr>
+<td>Jeremie - conduirebourre.com (<code>rot = 0.025*cos(3*time)</code>): <code>/param/rot 1.0</code>, <code>/param/wave_r 0</code></td>
+<td>monitor: <code>(overrides the preset's equation)</code>; output visibly spins at the fixed 0.2</td>
+</tr>
+<tr>
+<td>Max patch</td>
+<td>Generated from docs/CONTROLS.md: 74 ch-16 <code>ctlout</code>s (CC 1–74), every <code>/param/</code> address present in the doc; cords valid; no overlaps. <strong>Not opened in Max</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="025-2026-11-21">0.2.5 — 2026-11-21</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>clippy <code>-D warnings</code> (incl. macOS camera check), <code>cargo test --workspace</code> (<code>MM_REQUIRE_GPU=1</code>)</td>
+<td>Clean; 82 tests pass</td>
+</tr>
+<tr>
+<td>Parallel overlay bit-identical to the CPU reference</td>
+<td><code>heaviest_overlays_parallel_pass</code>: Slow Shift Matrix (48,700 touches/frame), Altars of Madness, Drunken Boat at 512; Slow Shift Matrix at 2048; plus all earlier GPU-vs-CPU tests</td>
+</tr>
+<tr>
+<td>Audio backlog cannot build up</td>
+<td><code>backlog_never_builds_up</code>: 10 queued frames → newest rendered, 9 counted as skipped</td>
+</tr>
+<tr>
+<td>Status line shows <code>work</code> and <code>skipped</code></td>
+<td>Seen in the running app</td>
+</tr>
+<tr>
+<td>Real-GPU performance</td>
+<td><strong>Not measurable here</strong> (software GPU). Run the <code>bench</code> example on the Mac (README §6 E)</td>
+</tr>
+<tr>
+<td>Max patch</td>
+<td>208+ sliders; cords valid; no overlapping visible boxes. <strong>Not opened in Max</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="030-2026-11-25-smooth-mode-10-bit-colour-shape-overlay">0.3.0 — 2026-11-25: smooth mode, 10-bit colour, shape overlay</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>clippy <code>-D warnings</code> (incl. macOS camera check), <code>cargo test --workspace --release</code> (<code>MM_REQUIRE_GPU=1</code>)</td>
+<td>Clean; 90 tests pass</td>
+</tr>
+<tr>
+<td>Exact mode unchanged</td>
+<td>All earlier GPU-vs-CPU preset tests still bit-identical with the new shape overlay (incl. <code>heaviest_overlays_parallel_pass</code> at 512 and 2048)</td>
+</tr>
+<tr>
+<td>Shape overlay = original line drawing</td>
+<td><code>gpu_shapes_match_the_reference_pixel_for_pixel</code>: 4,000 random lines/spans/rectangles (thick, dashed, dotted, alpha, additive)</td>
+</tr>
+<tr>
+<td>10-bit pipeline GPU = CPU</td>
+<td><code>deep_format_matches</code>: Tornado, Slow Shift Matrix, Eight bit starfield, Shift, Star Ballet, Pulsating photography with camera, Tornado 1024 with softening + OSD + 4:3 fit, including the hardware-rounding fade</td>
+</tr>
+<tr>
+<td>In-between frames continuous</td>
+<td><code>in_between_at_t1_is_the_next_frame</code>: at t = 1 the in-between screen equals the next real frame bit for bit (Tornado, Slow Shift Matrix)</td>
+</tr>
+<tr>
+<td>Smooth looks like the original</td>
+<td><code>smooth_check</code>, 4 s per preset, 63 presets: median difference 0.6/255 per channel; of 30 presets not nearly black at that moment, median +5 % brightness, worst +32 % (Balk Acid). Pictures inspected for Tornado, Altars of Madness, Eight bit starfield, Slow Shift Matrix, Balk Acid</td>
+</tr>
+<tr>
+<td>App runs in both modes</td>
+<td>Linux, software GPU, 512: status lines <code>exact · 22.6 fps</code> and <code>smooth · …</code> (the software GPU is far too slow for 60 fps; the loop stays correct, ticks keep real time)</td>
+</tr>
+<tr>
+<td>Real-GPU performance at 4K</td>
+<td><strong>Not measurable here</strong> (software GPU: ~0.5 s per 4096² frame). Run <code>bench -- 4096 120</code> on the Mac (docs/GUIDE.md §6 E)</td>
+</tr>
+</tbody>
+</table><nav class="pager" aria-label="Previous and next"><a href="live.html"><small>Previous</small>The live app</a><a href="notice.html" style="text-align:right"><small>Next</small>Notice and licences</a></nav></article>
+</div>
+</main>
+<footer><div class="wrap cols">
+  <div>
+    <a class="brand" href="../index.html" style="margin-bottom:10px"><img src="../assets/img/logo-mark.svg" alt=""><span>milkymist-rs</span></a>
+    <p>An independent, open-source port of the Milkymist One video synthesizer and its Flickernoise software, by the
+    Milkymist project (now <a style="display:inline" href="https://m-labs.hk/">M-Labs</a>), whose presets descend from Ryan Geiss's MilkDrop. GPL-3.0. Version 0.3.2.</p>
+    <p>"Milkymist" is a trademark of Sébastien Bourdeauducq. This project is not affiliated with or endorsed by M-Labs.</p>
+  </div>
+  <div><h4>Project</h4><a href="../how-it-works.html">How it works</a><a href="../history.html">History</a><a href="../credits.html">Credits</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs">Source code</a><a href="https://github.com/YOUR-ACCOUNT/milkymist-rs/releases">Releases</a></div>
+  <div><h4>Docs</h4><a href="../docs/installation.html">Installation</a><a href="../docs/first-run.html">First run</a><a href="../docs/midi.html">MIDI</a><a href="../docs/writing-presets.html">Writing presets</a><a href="../docs/troubleshooting.html">Troubleshooting</a></div>
+  <div><h4>Original work</h4><a href="https://github.com/m-labs/flickernoise">Flickernoise</a><a href="https://github.com/m-labs/milkymist">Milkymist SoC</a><a href="https://m-labs.hk/misc/m1/">Milkymist One</a><a href="https://www.geisswerks.com/milkdrop/">MilkDrop</a></div>
+</div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
