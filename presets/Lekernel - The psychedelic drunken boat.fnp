@@ -1,0 +1,17 @@
+wave_mode=6
+wave_x=0.5
+wave_scale=7
+zoom=0.98
+ob_a=1
+ob_size=0.04
+ib_a=1
+ib_size=0.01
+
+per_frame:
+warp=0.1*bass
+ob_r=0.5+0.5*sin(2*time+3)
+ob_g=0.5+0.5*sin(6.5332*time+7)
+ob_b=0.5+0.5*sin(5.876*time+43)
+rot=0.1*sin(4.8765*time)
+cx=0.5+0.1*sin(1.576*time+5)
+cy=0.5+0.1*sin(2.879*time+7)

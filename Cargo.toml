@@ -1,0 +1,49 @@
+# milkymist-rs: a GPU re-implementation of the Milkymist One / Flickernoise
+# video synthesizer.
+#
+# Licensed GPL-3.0-only because it is a translation of Flickernoise and the
+# Milkymist SoC gateware, both GPLv3 (see LICENSE and NOTICE.md).
+
+[workspace]
+resolver = "2"
+members = [
+    "crates/fnp",
+    "crates/mm-audio",
+    "crates/mm-engine",
+    "crates/mmrender",
+    "crates/mm-live",
+    "app/src-tauri",
+]
+
+[workspace.package]
+version = "0.3.2"
+edition = "2021"
+license = "GPL-3.0-only"
+rust-version = "1.85"
+repository = "https://github.com/schwwaaa/milkymist-rs"
+
+[workspace.dependencies]
+# Pinned to the same wgpu as the Junkpile native examples so patterns carry over.
+wgpu = "=29.0.4"
+bytemuck = { version = "1.24", features = ["derive"] }
+pollster = "0.4"
+hound = "3.5"
+png = "0.17"
+jpeg-decoder = { version = "0.3", default-features = false }
+fontdue = "0.9"
+clap = { version = "4.5", features = ["derive"] }
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+cpal = "=0.15.3"
+midir = "=0.11.0"
+rosc = "=0.11.4"
+
+fnp = { path = "crates/fnp" }
+mm-audio = { path = "crates/mm-audio" }
+mm-engine = { path = "crates/mm-engine" }
+mm-live = { path = "crates/mm-live" }
+
+[profile.dev.package."*"]
+# Dependencies (wgpu, naga) are slow in debug; optimise them even in dev builds.
+opt-level = 2

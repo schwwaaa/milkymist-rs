@@ -1,0 +1,31 @@
+The "pacman" patch illustrates the use of images with MIDI controls.
+It also demonstrates the use of image tags.
+
+To install the patch, run "make" (needs netpbm and ImageMagick).
+
+Then upload pacman.fnp and the images with ftp:
+
+ftp milkymist
+ftp> put pacman.fnp
+ftp> put pacman.jpg
+ftp> put ghost.jpg
+ftp> put ../../pleiades.jpg pleiades.jpg
+
+The patch comes with MIDI bindings for the Faderfox LV3:
+
+- left joystick: pacman position
+- right joystick: ghost position
+- fader 1 (leftmost): pacman size
+- fader 2 (rightmost): ghost size
+- green button 1: change pacman to ghost image
+- green button 2: change pacman to Pleiades image
+- green button 8: change ghost to pacman image
+
+The result of an earlier version can be seen here:
+http://www.youtube.com/watch?v=JuSjp_zKarI
+
+The background music in the video is "Over the Edge / Stephanie RMX"
+by BOCrew, licensed under CC-BY:
+
+http://ccmixter.org/content/BOCrew/BOCrew_-_Over_the_Edge_Stephanie_RMX.mp3
+http://ccmixter.org/files/BOCrew/23932

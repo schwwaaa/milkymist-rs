@@ -1,0 +1,17 @@
+[package]
+name = "mm-engine"
+description = "wgpu compute engine reproducing the Milkymist TMU feedback pipeline"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+wgpu.workspace = true
+bytemuck.workspace = true
+pollster.workspace = true
+fnp.workspace = true
+mm-audio.workspace = true
+png.workspace = true
+jpeg-decoder.workspace = true
+fontdue.workspace = true

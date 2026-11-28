@@ -1,0 +1,15 @@
+[package]
+name = "mmrender"
+description = "Headless renderer: .fnp preset + WAV -> PNG frames"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+fnp.workspace = true
+mm-audio.workspace = true
+mm-engine.workspace = true
+png.workspace = true
+clap.workspace = true
+anyhow.workspace = true

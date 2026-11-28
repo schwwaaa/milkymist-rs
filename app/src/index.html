@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Milkymist RS · Controls</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside id="deck">
+    <div class="now-label">Now playing</div>
+    <div id="now-playing" class="now">—</div>
+
+    <div class="transport">
+      <button id="prev" title="Previous preset (←)">◀ Prev</button>
+      <button id="next" title="Next preset (→ or Space)">Next ▶</button>
+      <button id="blackout" class="toggle" title="Black output (B)">Blackout</button>
+    </div>
+
+    <section class="panel">
+      <h3>Audio</h3>
+      <div class="meter"><span>bass</span><i><b id="m-bass"></b></i></div>
+      <div class="meter"><span>mid</span><i><b id="m-mid"></b></i></div>
+      <div class="meter"><span>treb</span><i><b id="m-treb"></b></i></div>
+    </section>
+
+    <section class="panel">
+      <h3>Performance</h3>
+      <label class="row"><input type="checkbox" data-setting="performance.autoSwitch"> Auto-switch every
+        <input type="number" min="1" max="3600" step="1" data-setting="performance.intervalSeconds" class="w5"> s</label>
+      <label class="row"><input type="checkbox" data-setting="performance.random"> Random order</label>
+      <label class="row"><input type="checkbox" data-setting="performance.osdTitles"> Show preset name on change</label>
+      <div class="row">
+        <input id="osd-text" type="text" placeholder="On-screen text…" maxlength="60">
+        <button id="osd-send">Show</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>Output</h3>
+      <div class="row">
+        <button id="show-output">Show output</button>
+        <button id="fullscreen" title="Toggle fullscreen (F)">Fullscreen</button>
+      </div>
+      <div class="row">
+        <select id="monitor"></select>
+        <button id="to-monitor">Send to display</button>
+      </div>
+    </section>
+  </aside>
+
+  <main>
+    <nav id="tabs">
+      <button data-tab="library" class="active">Library</button>
+      <button data-tab="midi">Control</button>
+      <button data-tab="editor">Editor</button>
+      <button data-tab="inspector">Inspector</button>
+      <button data-tab="inputs">Inputs</button>
+      <button data-tab="render">Render</button>
+      <button data-tab="help">Help</button>
+    </nav>
+
+    <!-- LIBRARY -->
+    <section id="tab-library" class="tab active">
+      <div class="toolbar">
+        <input id="filter" type="search" placeholder="Filter presets…">
+        <button id="mashup" title="Play the selected presets alternately, frame by frame">Mashup selected</button>
+        <button id="edit-selected">Edit</button>
+        <button id="add-folder">Add folder…</button>
+        <button id="rescan">Rescan</button>
+      </div>
+      <p class="hint">Click to play. ⌘/Ctrl-click to select several for a mashup. <b>Every preset is controllable by MIDI and OSC</b>
+        (Control tab). Tags mark extra inputs a preset uses: <b class="tag cam">CAM</b> camera, <b class="tag img">IMG</b> images,
+        <b class="tag dmx">DMX</b> Art-Net DMX input.</p>
+      <div class="list-wrap"><table id="library"><tbody></tbody></table></div>
+      <div id="folders"></div>
+    </section>
+
+    <!-- CONTROL (MIDI + OSC) -->
+    <section id="tab-midi" class="tab">
+      <p class="hint top"><b>Everything here works by MIDI and by OSC, on every preset.</b> Section 3: app-wide controls.
+        Section 4: all 74 parameters of whichever preset is playing. Section 5: named controls some presets add.
+        Full list with every CC and address: docs/CONTROLS.md.</p>
+      <div class="midi-grid">
+        <div>
+          <section class="panel">
+            <h3>1a · MIDI devices</h3>
+            <label class="row"><input type="checkbox" data-setting="midi.enabled"> MIDI input on</label>
+            <label class="row"><input type="checkbox" id="midi-all"> Listen to all devices</label>
+            <table id="midi-devices" class="compact"><tbody></tbody></table>
+            <div class="row"><button id="midi-rescan">Rescan devices</button></div>
+            <label class="row"><input type="checkbox" data-setting="midi.programChangeSelects"> Program Change → preset (0 = first)</label>
+            <label class="row">Preset parameters on MIDI channel
+              <select data-setting="midi.paramChannel" data-type="number" id="param-channel"></select></label>
+          </section>
+          <section class="panel">
+            <h3>1b · OSC</h3>
+            <label class="row"><input type="checkbox" data-setting="osc.enabled"> OSC input on, UDP port
+              <input type="number" min="1" max="65535" data-setting="osc.port" class="w6"></label>
+            <p class="hint">Send to this computer's address (same Mac: 127.0.0.1). Values 0.0–1.0.
+              <code>/patch n</code> plays preset n (0 = first) · <code>/osd text</code> · <code>/variable 1–4 v</code> → osc1–4 ·
+              <code>/midi m</code> = a MIDI message.</p>
+          </section>
+        </div>
+
+        <section class="panel monitor">
+          <h3>2 · Monitor: MIDI and OSC <button id="midi-clear" class="small">Clear</button></h3>
+          <div id="midi-last" class="midi-last">Waiting for MIDI or OSC…</div>
+          <div class="list-wrap"><table id="midi-log" class="compact">
+            <thead><tr><th>From</th><th>Ch</th><th>Message</th><th>#</th><th>Value</th><th>Went to</th></tr></thead>
+            <tbody></tbody></table></div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <h3>3 · Controls: every preset, MIDI and OSC
+          <button id="global-reset" class="small">Reset CCs to defaults</button></h3>
+        <p class="hint">MIDI: set a CC by typing it, or click <b>Learn</b> and move a control (defaults CC 70–90, any channel).
+          OSC: send to the address shown, value 0.0–1.0; buttons fire above 0.5 or with no value. Picture controls are neutral
+          until first moved.</p>
+        <div class="list-wrap"><table id="global" class="compact">
+          <thead><tr><th>Group</th><th>Control</th><th>MIDI ch</th><th>CC</th><th></th><th>OSC address</th><th>Value</th><th>What it does</th></tr></thead>
+          <tbody></tbody></table></div>
+      </section>
+
+      <section class="panel params">
+        <h3>4 · Parameters of the playing preset: all 74, MIDI and OSC
+          <button id="params-reset" class="small">Reset to the preset's values</button></h3>
+        <p class="hint">Every built-in variable of every preset. Same numbers on every preset:
+          <b>MIDI channel <span class="param-ch">16</span>, CC = #</b> · <b>OSC <code>/param/&lt;name&gt;</code> 0.0–1.0</b> across the range.
+          "Starting value": the knob sets the value the preset starts each frame from; its equations still move it.
+          "Overrides": the preset computes it outright, so the knob replaces the result. Drag a slider to try it.</p>
+        <label class="row"><input type="checkbox" id="params-used" checked> Only parameters this preset sets or computes</label>
+        <div class="list-wrap"><table id="params" class="compact">
+          <thead><tr><th>#<br>(CC)</th><th>Parameter · OSC</th><th>What it is</th><th>In the preset</th><th>Knob</th><th>Now</th><th>Try</th></tr></thead>
+          <tbody></tbody></table></div>
+      </section>
+
+      <section class="panel map">
+        <h3>5 · The playing preset's own named controls</h3>
+        <div id="midi-map-empty" class="hint"></div>
+        <div class="list-wrap"><table id="midi-map" class="compact">
+          <thead><tr><th>MIDI ch</th><th>CC</th><th>OSC address</th><th>Control</th><th>Type</th><th>Variable</th><th>Mode</th><th>Value</th></tr></thead>
+          <tbody></tbody></table></div>
+        <p class="hint">"any" = any MIDI channel. OSC: 0.0–1.0; encoders (type "differential") take steps, e.g. 1 or −1.
+          Rows light up when their CC or address arrives.</p>
+      </section>
+    </section>
+
+    <!-- EDITOR -->
+    <section id="tab-editor" class="tab">
+      <div class="toolbar">
+        <input id="ed-name" type="text" placeholder="Preset name">
+        <button id="ed-apply" title="Compile and play (⌘/Ctrl+Enter)">Apply</button>
+        <label><input id="ed-live" type="checkbox"> Live</label>
+        <button id="ed-save">Save</button>
+        <button id="ed-new">New</button>
+      </div>
+      <div id="ed-path" class="hint"></div>
+      <textarea id="ed-source" spellcheck="false" wrap="off"></textarea>
+      <div id="ed-error" class="error-box" hidden></div>
+    </section>
+
+    <!-- INSPECTOR -->
+    <section id="tab-inspector" class="tab">
+      <div class="toolbar"><input id="insp-filter" type="search" placeholder="Filter variables…"></div>
+      <p class="hint">Per-frame values of the playing preset, updated 4× per second.</p>
+      <div class="list-wrap"><table id="inspector"><tbody></tbody></table></div>
+    </section>
+
+    <!-- INPUTS -->
+    <section id="tab-inputs" class="tab">
+      <div class="grid">
+        <section class="panel">
+          <h3>Audio input</h3>
+          <label class="row"><input type="checkbox" data-setting="audio.enabled"> Enabled</label>
+          <label class="row">Device <select data-setting="audio.device" data-nullable id="audio-device"></select></label>
+          <label class="row">Gain <input type="range" min="0.1" max="8" step="0.1" data-setting="audio.gain"><output data-for="audio.gain"></output></label>
+          <p class="hint">Without input the patch runs on a silent 24 fps clock.</p>
+        </section>
+
+
+
+        <section class="panel">
+          <h3>DMX (Art-Net)</h3>
+          <label class="row"><input type="checkbox" data-setting="artnet.inputEnabled"> Receive into idmx1–8, universe
+            <input type="number" min="0" max="32767" data-setting="artnet.inputUniverse" class="w5"></label>
+          <div class="row channels">Channels
+            <input type="number" min="1" max="512" data-setting="artnet.inputChannels.0">
+            <input type="number" min="1" max="512" data-setting="artnet.inputChannels.1">
+            <input type="number" min="1" max="512" data-setting="artnet.inputChannels.2">
+            <input type="number" min="1" max="512" data-setting="artnet.inputChannels.3">
+            <input type="number" min="1" max="512" data-setting="artnet.inputChannels.4">
+            <input type="number" min="1" max="512" data-setting="artnet.inputChannels.5">
+            <input type="number" min="1" max="512" data-setting="artnet.inputChannels.6">
+            <input type="number" min="1" max="512" data-setting="artnet.inputChannels.7">
+          </div>
+          <label class="row"><input type="checkbox" data-setting="artnet.outputEnabled"> Send dmx1–8, universe
+            <input type="number" min="0" max="32767" data-setting="artnet.outputUniverse" class="w5"></label>
+          <label class="row">From channel <input type="number" min="1" max="505" data-setting="artnet.outputStart" class="w5">
+            to <input type="text" data-setting="artnet.outputAddress" class="w10"></label>
+        </section>
+
+        <section class="panel">
+          <h3>Video input</h3>
+          <label class="row">Source
+            <select data-setting="video.mode">
+              <option value="off">Off</option>
+              <option value="camera">Camera</option>
+              <option value="file">Image / frame folder</option>
+            </select></label>
+          <label class="row">Camera <select data-setting="video.cameraIndex" data-type="number" id="camera"></select></label>
+          <div class="row">Permission: <span id="cam-perm">—</span> <button id="cam-request">Request access</button></div>
+          <div class="row"><span id="video-file" class="path">no file</span></div>
+          <div class="row"><button id="pick-still">Choose image…</button><button id="pick-folder">Choose frame folder…</button></div>
+          <p class="hint">Make a frame folder from a movie: <code>ffmpeg -i clip.mov -vf fps=24 frames/%05d.png</code></p>
+        </section>
+      </div>
+    </section>
+
+    <!-- RENDER -->
+    <section id="tab-render" class="tab">
+      <div class="grid">
+        <section class="panel">
+          <h3>Resolution</h3>
+          <label class="row">Feedback size
+            <select data-setting="render.texsize" data-type="number">
+              <option value="512">512 (original)</option>
+              <option value="1024">1024</option>
+              <option value="2048">2048</option>
+              <option value="4096">4096 (4K)</option>
+              <option value="8192">8192 (8K)</option>
+            </select></label>
+          <label class="row"><input type="checkbox" data-setting="render.soften"> HD softening (keep the 512 look at higher sizes)</label>
+          <label class="row"><input type="checkbox" data-setting="render.compare"> A/B compare: 512 left, chosen size right</label>
+        </section>
+        <section class="panel">
+          <h3>Motion</h3>
+          <label class="row">Mode
+            <select data-setting="render.mode">
+              <option value="smooth">Smooth (10-bit, display rate)</option>
+              <option value="exact">Exact (original 24 fps, RGB565)</option>
+            </select></label>
+          <label class="row">Smooth frame rate
+            <select data-setting="render.fps" data-type="number">
+              <option value="60">60 fps</option>
+              <option value="0">Match display (120 Hz etc.)</option>
+              <option value="30">30 fps</option>
+            </select></label>
+          <p class="hint">Smooth: the preset runs exactly as designed (24 frames a second) and the
+            frames in between are drawn from it, so motion is fluid at 60 fps. Exact: the
+            original hardware, frame for frame.</p>
+        </section>
+        <section class="panel">
+          <h3>Picture</h3>
+          <label class="row">Aspect
+            <select data-setting="render.aspect">
+              <option value="stretch">Stretch (original)</option>
+              <option value="fit">4:3 with bars</option>
+              <option value="fill">4:3 cropped to fill</option>
+            </select></label>
+          <label class="row">Math
+            <select data-setting="render.math">
+              <option value="pfpu">PFPU (authentic)</option>
+              <option value="ieee">IEEE float</option>
+            </select></label>
+        </section>
+        <section class="panel">
+          <h3>Engine</h3>
+          <div class="kv"><span>GPU</span><b id="st-gpu">—</b></div>
+          <div class="kv"><span>Frame rate</span><b id="st-fps">—</b></div>
+          <div class="kv"><span>Feedback</span><b id="st-tex">—</b></div>
+          <div class="kv"><span>Output</span><b id="st-out">—</b></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- HELP -->
+    <section id="tab-help" class="tab">
+      <div class="prose">
+        <h3>Keyboard (control window focused)</h3>
+        <table class="keys">
+          <tr><td>→ / Space</td><td>Next preset</td></tr>
+          <tr><td>←</td><td>Previous preset</td></tr>
+          <tr><td>B</td><td>Blackout on/off</td></tr>
+          <tr><td>F</td><td>Output fullscreen on/off</td></tr>
+          <tr><td>A</td><td>Auto-switch on/off</td></tr>
+          <tr><td>T</td><td>Show the preset name again</td></tr>
+          <tr><td>⌘/Ctrl + Enter</td><td>Apply editor code</td></tr>
+        </table>
+        <h3>About</h3>
+        <p>Milkymist RS is a GPLv3 port of the Milkymist One video synthesizer (Flickernoise) by Sébastien Bourdeauducq and
+          contributors. The bundled presets come from the Flickernoise repository. See LICENSE and NOTICE.md.</p>
+      </div>
+    </section>
+
+    <footer>
+      <span id="st-line">starting…</span>
+      <span id="msg" class="msg"></span>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

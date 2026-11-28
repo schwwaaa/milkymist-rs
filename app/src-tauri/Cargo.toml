@@ -1,0 +1,33 @@
+[package]
+name = "milkymist-app"
+description = "Desktop app: projector output window plus control window for the Milkymist renderer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+default-run = "milkymist-app"
+
+[[bin]]
+name = "milkymist-app"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "=2.6.3", features = [] }
+
+[dependencies]
+fnp.workspace = true
+mm-live.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wgpu.workspace = true
+tauri = { version = "=2.11.5", features = ["unstable"] }
+# Native open-folder/file dialogs (GTK on Linux, AppKit on macOS).
+rfd = { version = "0.15", default-features = false, features = ["gtk3"] }
+# tauri 2.11.5 accepts newer 2.x versions of its own sub-crates that do not
+# compile against it. Pin the set Junkpile's examples are known to build with.
+tauri-runtime = "=2.11.3"
+tauri-runtime-wry = "=2.11.4"
+tauri-macros = "=2.6.3"
+tauri-codegen = "=2.6.3"
+tauri-utils = "=2.9.3"

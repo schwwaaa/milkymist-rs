@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSCameraUsageDescription</key>
+  <string>Milkymist RS uses the camera as the live video input for presets that mix in video.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Milkymist RS listens to audio input so the visuals react to sound.</string>
+</dict>
+</plist>

@@ -1,0 +1,10 @@
+[package]
+name = "mm-audio"
+description = "Milkymist audio analyzer (bass/mid/treb) and frame slicing"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+hound.workspace = true
