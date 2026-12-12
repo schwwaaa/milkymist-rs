@@ -4,3 +4,6 @@
 .DS_Store
 # Wrangler local state
 .wrangler/
+# Tauri regenerates per-platform schemas on every build
+app/src-tauri/gen/schemas/linux-schema.json
+app/src-tauri/gen/schemas/windows-schema.json
