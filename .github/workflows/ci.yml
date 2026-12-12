@@ -1,0 +1,59 @@
+# Formatting, lints and every test on Linux with a software Vulkan GPU
+# (MM_REQUIRE_GPU=1, so the GPU-equals-CPU tests can't skip themselves), and a
+# build, test and app bundle on macOS. Rebuilt 2026-12-11: the README described
+# this workflow, but the file wasn't in the repository.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  linux:
+    name: Linux (software Vulkan)
+    runs-on: ubuntu-latest
+    env:
+      MM_REQUIRE_GPU: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: System packages (Vulkan software GPU, audio, Tauri)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q mesa-vulkan-drivers libvulkan1 libasound2-dev \
+            libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-linux-${{ hashFiles('Cargo.lock') }}
+      - name: Formatting
+        run: cargo fmt --all --check
+      - name: Lints
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - name: Tests (GPU tests mandatory)
+        run: cargo test --locked --workspace --release
+      - name: docs/CONTROLS.md is current
+        run: |
+          cargo run -q --locked -p mm-live --example controls_list > docs/CONTROLS.md
+          git diff --exit-code docs/CONTROLS.md
+
+  macos:
+    name: macOS (build, test, bundle)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-macos-${{ hashFiles('Cargo.lock') }}
+      - name: Tests
+        run: cargo test --locked --workspace --release
+      - name: Bundle the app
+        working-directory: app
+        run: npx --yes @tauri-apps/cli@2 build --bundles app

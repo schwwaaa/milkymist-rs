@@ -1,0 +1,6 @@
+# Rust build output
+/target/
+# macOS folder settings
+.DS_Store
+# Wrangler local state
+.wrangler/

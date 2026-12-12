@@ -269,7 +269,12 @@ rendering and every connection: [`docs/GUIDE.md`](docs/GUIDE.md).
    `cargo test --workspace --release`. All must pass.
 3. Run `cargo tauri build`.
 4. Record what was tested where in `VALIDATION.md`.
-5. To distribute outside your own machines, sign with an Apple Developer ID
+5. Commit and push, then tag the release and push the tag (regular Mac Terminal),
+   for example `git tag v0.3.2` and then `git push origin v0.3.2`. GitHub Actions
+   (`.github/workflows/release.yml`) checks the tag matches the app version, runs
+   the tests, builds the Apple silicon `.dmg` and publishes it as a GitHub
+   Release, which is where the website's download link points.
+6. To distribute outside your own machines, sign with an Apple Developer ID
    and notarize. Ship the source code with the build (GPLv3) and review the
    preset and trademark notes in [`NOTICE.md`](NOTICE.md).
 
